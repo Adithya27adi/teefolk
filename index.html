@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEEFOLK — Experimental Gothic &amp; Dark Editorial Streetwear</title>
+  <meta name="description"
+    content="Explore TEEFOLK — an Indian experimental gothic and dark editorial streetwear design catalogue. Browse collections and enquire directly on WhatsApp." />
+  <meta property="og:title" content="TEEFOLK — Streetwear Design Catalogue" />
+  <meta property="og:description" content="Experimental gothic and dark editorial streetwear designs from India." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="./assets/images/favicon.png" />
+
+  <!-- Preconnect for faster Cloudinary & Google Fonts delivery -->
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="./assets/css/style.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./assets/css/responsive.css" />
+
+  <!-- Icons & App -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="./assets/js/app.js"></script>
+</head>
+
+<body data-page="home">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-logo" href="index.html" aria-label="TEEFOLK Home">
+        <img src="./assets/images/logo.png" alt="TEEFOLK" width="821" height="454" />
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="index.html" aria-current="page">Home</a>
+        <a class="nav-link" href="collections.html">Collections</a>
+        <a class="nav-link" href="category.html">All Designs</a>
+        <a class="nav-link" href="about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="icon-btn" href="category.html" aria-label="Search designs">
+          <i data-lucide="search" aria-hidden="true"></i>
+        </a>
+        <button type="button" class="icon-btn mobile-menu-btn" data-mobile-menu-toggle
+          aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-drawer" class="mobile-drawer" data-mobile-drawer aria-hidden="true">
+    <ul class="mobile-drawer__list">
+      <li><a class="mobile-drawer__link" href="index.html">Home <i data-lucide="arrow-up-right"
+            aria-hidden="true"></i></a></li>
+      <li><a class="mobile-drawer__link" href="collections.html">Collections <i data-lucide="arrow-up-right"
+            aria-hidden="true"></i></a></li>
+      <li><a class="mobile-drawer__link" href="category.html">All Designs <i data-lucide="arrow-up-right"
+            aria-hidden="true"></i></a></li>
+      <li><a class="mobile-drawer__link" href="about.html">About <i data-lucide="arrow-up-right"
+            aria-hidden="true"></i></a></li>
+    </ul>
+    <div class="mobile-drawer__footer">
+      <a class="btn btn--whatsapp btn--full" data-whatsapp-contact href="#">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+        Enquire on WhatsApp
+      </a>
+      <a class="btn btn--outline btn--full" data-instagram-contact href="#">
+        <i data-lucide="instagram" aria-hidden="true"></i>
+        Follow on Instagram
+      </a>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- Hero Section — Studio Glassmorphic Arc Carousel -->
+    <section class="hero" data-hero aria-label="TEEFOLK Brand Showcase">
+      <div class="container">
+        <div class="hero__header">
+          <p class="hero__kicker" data-hero-tag>TEEFOLK // Archive 01</p>
+          <h1 class="hero__title" data-hero-heading>Dark Forms.<br />Loud Silence.</h1>
+          <p class="hero__subtitle" data-hero-desc>
+            Art beyond ordinary. More than what you wear — it's what you express.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--platinum btn--pill" data-hero-cta href="collections.html">
+              <span data-hero-cta-label>Explore Collections</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </a>
+            <a class="btn btn--glass" href="category.html">All Designs</a>
+          </div>
+        </div>
+
+        <div class="hero__arc-stage" data-hero-arc>
+          <div class="hero__arc-track" data-hero-slides>
+            <div class="arc-card" data-pos="center">
+              <div class="arc-card__media">
+                <img src="./assets/images/placeholders/hero-editorial.svg"
+                  alt="TEEFOLK dark editorial streetwear visual" width="1000" height="1200" fetchpriority="high"
+                  decoding="sync" />
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="hero__arc-btn hero__arc-btn--prev" data-hero-prev aria-label="Previous slide"
+            hidden>
+            <i data-lucide="chevron-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="hero__arc-btn hero__arc-btn--next" data-hero-next aria-label="Next slide" hidden>
+            <i data-lucide="chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="hero__controls" data-hero-controls hidden>
+          <div class="hero__dots" data-hero-dots role="tablist" aria-label="Hero slides"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container" style="padding-top: 1.5rem;">
+      <div data-status-banner hidden role="status"></div>
+    </div>
+
+    <!-- Featured Collections -->
+    <section class="section" aria-labelledby="featured-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Curated Worlds</p>
+            <h2 id="featured-heading" class="heading-section">Featured Categories</h2>
+          </div>
+          <a class="section-header__link" href="collections.html">
+            View All Categories <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+          </a>
+        </div>
+        <div class="grid-categories" data-featured-collections></div>
+      </div>
+    </section>
+
+    <!-- Recently Added Designs -->
+    <section class="section section--bordered" aria-labelledby="recent-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Latest Drops</p>
+            <h2 id="recent-heading" class="heading-section">Recently Added Designs</h2>
+          </div>
+          <a class="section-header__link" href="category.html">
+            View Full Catalogue <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+          </a>
+        </div>
+        <div class="grid-products" data-recent-designs></div>
+      </div>
+    </section>
+
+    <!-- Explore All Categories -->
+    <section class="section section--bordered" aria-labelledby="categories-strip-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Index</p>
+            <h2 id="categories-strip-heading" class="heading-section">Explore All Categories</h2>
+          </div>
+        </div>
+        <div class="filter-pills" data-all-categories></div>
+      </div>
+    </section>
+
+    <!-- Brand Introduction -->
+    <section class="section section--bordered" aria-labelledby="brand-intro-heading">
+      <div class="container">
+        <div class="editorial-band">
+          <div>
+            <p class="eyebrow eyebrow--accent">TEEFOLK — Art Beyond Ordinary</p>
+            <h2 id="brand-intro-heading" class="heading-section" style="margin-top: 0.4rem;">
+              More Than What You Wear
+            </h2>
+          </div>
+          <div>
+            <p class="muted" style="margin-bottom: 1.5rem;">
+              Built around creative expression and streetwear culture, TEEFOLK brings together
+              designs inspired by mythology, gothic aesthetics, sports, art, and pop culture —
+              turning inspiration into wearable pieces that reflect your individual style.
+            </p>
+            <a class="btn btn--outline" href="about.html">Read Our Story</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand-logo" href="index.html">
+            <img src="./assets/images/logo.png" alt="TEEFOLK" width="821" height="454" />
+          </a>
+          <p class="muted" style="margin-top: 1rem; max-width: 36ch; font-size: var(--text-sm);">
+            Art beyond ordinary. More than what you wear, it's what you express.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Catalogue</h3>
+          <ul class="footer-links">
+            <li><a href="collections.html">Collections</a></li>
+            <li><a href="category.html">All Designs</a></li>
+            <li><a href="about.html">About TEEFOLK</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Connect</h3>
+          <ul class="footer-links">
+            <li>
+              <a data-whatsapp-contact href="#">
+                <i data-lucide="message-circle" aria-hidden="true"></i>
+                WhatsApp Enquiry
+              </a>
+            </li>
+            <li>
+              <a data-instagram-contact href="#">
+                <i data-lucide="instagram" aria-hidden="true"></i>
+                Instagram
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; TEEFOLK. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>

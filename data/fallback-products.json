@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "notice": "Local fallback catalogue used when Google Sheets CSV URLs are not yet configured or unreachable."
+  },
+  "categories": [
+    {
+      "category_id": "CAT001",
+      "category_name": "Gothic",
+      "slug": "gothic",
+      "description": "Distressed monochrome typography, cathedral silhouettes, and heavy-weight dark silhouettes.",
+      "image_url": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "category_id": "CAT002",
+      "category_name": "Mythology",
+      "slug": "mythology",
+      "description": "Reimagined folklore, guardian emblems, and archival ink-drawn deity studies.",
+      "image_url": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "category_id": "CAT003",
+      "category_name": "Gym",
+      "slug": "gym",
+      "description": "Oversized pump covers and brutalist training graphics built for late-night sessions.",
+      "image_url": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "category_id": "CAT004",
+      "category_name": "Anime",
+      "slug": "anime",
+      "description": "High-contrast panel compositions and experimental halftone print studies.",
+      "image_url": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "category_id": "CAT005",
+      "category_name": "Cars",
+      "slug": "cars",
+      "description": "Midnight Touge telemetry, JDM chassis linework, and industrial garage graphics.",
+      "image_url": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "category_id": "CAT006",
+      "category_name": "Sports",
+      "slug": "sports",
+      "description": "Editorial athletic crests, court-inspired numbers, and washed jersey aesthetics.",
+      "image_url": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    }
+  ],
+  "products": [
+    {
+      "product_id": "TEE001",
+      "product_name": "Dark Warrior Backprint",
+      "category_id": "CAT001",
+      "description": "240 GSM heavyweight boxy fit tee featuring distressed gothic crest artwork across the back and minimal chest mark.",
+      "image_1": "./assets/images/placeholders/product-placeholder.svg",
+      "image_2": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "product_id": "TEE002",
+      "product_name": "Obsidian Spire Oversized",
+      "category_id": "CAT001",
+      "description": "Acid-washed charcoal silhouette with architectural linework and tonal puff-print lettering.",
+      "image_1": "./assets/images/placeholders/product-placeholder.svg",
+      "image_2": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "product_id": "TEE003",
+      "product_name": "Vajra Protocol Tee",
+      "category_id": "CAT002",
+      "description": "Mythological lightning motif rendered in stark bone-white screenprint on jet-black combed cotton.",
+      "image_1": "./assets/images/placeholders/product-placeholder.svg",
+      "image_2": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "product_id": "TEE004",
+      "product_name": "Iron Discipline Pump Cover",
+      "category_id": "CAT003",
+      "description": "Drop-shoulder training tee with brutalist typographic grid and breathable heavyweight drape.",
+      "image_1": "./assets/images/placeholders/product-placeholder.svg",
+      "image_2": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "product_id": "TEE005",
+      "product_name": "Kuro Halftone Study 04",
+      "category_id": "CAT004",
+      "description": "Experimental manga-inspired halftone composition with crimson registration marks.",
+      "image_1": "./assets/images/placeholders/product-placeholder.svg",
+      "image_2": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "product_id": "TEE006",
+      "product_name": "Midnight Touge Spec-R",
+      "category_id": "CAT005",
+      "description": "Technical blueprint chassis graphic with industrial stencil serials on washed obsidian cotton.",
+      "image_1": "./assets/images/placeholders/product-placeholder.svg",
+      "image_2": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "product_id": "TEE007",
+      "product_name": "Nocturne Club 99",
+      "category_id": "CAT006",
+      "description": "Deconstructed athletic crest and distressed numeral print with relaxed street proportions.",
+      "image_1": "./assets/images/placeholders/product-placeholder.svg",
+      "image_2": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    },
+    {
+      "product_id": "TEE008",
+      "product_name": "Garuda Shadow Edition",
+      "category_id": "CAT002",
+      "description": "Winged guardian illustration in high-density matte ink with subtle sleeve emblem.",
+      "image_1": "./assets/images/placeholders/product-placeholder.svg",
+      "image_2": "./assets/images/placeholders/category-placeholder.svg",
+      "active": true
+    }
+  ]
+}
+

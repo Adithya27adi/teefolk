@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found — TEEFOLK</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="./assets/images/favicon.png" />
+
+  <script>
+    /**
+     * Static route fallback for GitHub Pages.
+     * Maps clean descriptive URLs like `/category/gothic` or `/product/TEE001`
+     * to their query-based static HTML counterparts without losing context.
+     */
+    (function handleStaticRoutes() {
+      var path = window.location.pathname;
+      var categoryMatch = path.match(/^(.*)\/category\/([^/]+)\/?$/i);
+      if (categoryMatch) {
+        var base = categoryMatch[1] || '';
+        window.location.replace(base + '/category.html?slug=' + encodeURIComponent(categoryMatch[2]));
+        return;
+      }
+
+      var productMatch = path.match(/^(.*)\/product\/([^/]+)\/?$/i);
+      if (productMatch) {
+        var base = productMatch[1] || '';
+        window.location.replace(base + '/product.html?id=' + encodeURIComponent(productMatch[2]));
+        return;
+      }
+
+      var pageMatch = path.match(/^(.*)\/(collections|about)\/?$/i);
+      if (pageMatch) {
+        var base = pageMatch[1] || '';
+        window.location.replace(base + '/' + pageMatch[2].toLowerCase() + '.html');
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./assets/css/style.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./assets/css/responsive.css" />
+</head>
+<body data-page="404">
+  <main class="section" style="min-height: 100vh; display: flex; align-items: center;">
+    <div class="container">
+      <div class="state-box">
+        <p class="eyebrow eyebrow--accent">Error 404</p>
+        <h1 class="heading-display" style="font-size: clamp(2.5rem, 6vw, 4.5rem);">Lost In The Archive</h1>
+        <p class="state-box__text">
+          The page or design you requested could not be found. Return to the main catalogue to explore active collections.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 0.5rem;">
+          <a class="btn btn--primary" href="index.html">Back to Home</a>
+          <a class="btn btn--outline" href="collections.html">View Collections</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+

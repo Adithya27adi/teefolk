@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collections — TEEFOLK</title>
+  <meta name="description" content="Browse all active streetwear collections by TEEFOLK — Gothic, Mythology, Gym, Anime, Cars, Sports, and more." />
+  <meta property="og:title" content="Collections — TEEFOLK" />
+  <meta property="og:description" content="Explore all active streetwear design collections by TEEFOLK." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="./assets/images/favicon.png" />
+
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./assets/css/style.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./assets/css/responsive.css" />
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="./assets/js/app.js"></script>
+</head>
+<body data-page="collections">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-logo" href="index.html" aria-label="TEEFOLK Home">
+        <img src="./assets/images/logo.png" alt="TEEFOLK" width="821" height="454" />
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="collections.html" aria-current="page">Collections</a>
+        <a class="nav-link" href="category.html">All Designs</a>
+        <a class="nav-link" href="about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="icon-btn" href="category.html" aria-label="Search designs">
+          <i data-lucide="search" aria-hidden="true"></i>
+        </a>
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          data-mobile-menu-toggle
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-drawer" class="mobile-drawer" data-mobile-drawer aria-hidden="true">
+    <ul class="mobile-drawer__list">
+      <li><a class="mobile-drawer__link" href="index.html">Home <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></li>
+      <li><a class="mobile-drawer__link" href="collections.html">Collections <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></li>
+      <li><a class="mobile-drawer__link" href="category.html">All Designs <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></li>
+      <li><a class="mobile-drawer__link" href="about.html">About <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></li>
+    </ul>
+    <div class="mobile-drawer__footer">
+      <a class="btn btn--whatsapp btn--full" data-whatsapp-contact href="#">
+        <i data-lucide="message-circle" aria-hidden="true"></i>
+        Enquire on WhatsApp
+      </a>
+      <a class="btn btn--outline btn--full" data-instagram-contact href="#">
+        <i data-lucide="instagram" aria-hidden="true"></i>
+        Follow on Instagram
+      </a>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <section class="page-header">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span>/</span>
+          <span aria-current="page">Collections</span>
+        </nav>
+        <p class="eyebrow eyebrow--accent" data-collections-count>Loading Collections</p>
+        <h1 class="heading-display page-header__title">All Collections</h1>
+        <p class="page-header__desc">
+          Every category is dynamically curated from our live catalogue. Select a world to inspect its designs.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div data-status-banner hidden role="status"></div>
+        <div class="grid-categories" data-collections-grid></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand-logo" href="index.html">
+            <img src="./assets/images/logo.png" alt="TEEFOLK" width="821" height="454" />
+          </a>
+          <p class="muted" style="margin-top: 1rem; max-width: 36ch; font-size: var(--text-sm);">
+            Art beyond ordinary. More than what you wear, it's what you express.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Catalogue</h3>
+          <ul class="footer-links">
+            <li><a href="collections.html">Collections</a></li>
+            <li><a href="category.html">All Designs</a></li>
+            <li><a href="about.html">About TEEFOLK</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Connect</h3>
+          <ul class="footer-links">
+            <li>
+              <a data-whatsapp-contact href="#">
+                <i data-lucide="message-circle" aria-hidden="true"></i>
+                WhatsApp Enquiry
+              </a>
+            </li>
+            <li>
+              <a data-instagram-contact href="#">
+                <i data-lucide="instagram" aria-hidden="true"></i>
+                Instagram
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; TEEFOLK. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+

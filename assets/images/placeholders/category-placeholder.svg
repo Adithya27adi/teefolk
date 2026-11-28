@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <rect width="1200" height="900" fill="#101014"/>
+  <line x1="0" y1="450" x2="1200" y2="450" stroke="#1E1E24" stroke-width="1"/>
+  <line x1="600" y1="0" x2="600" y2="900" stroke="#1E1E24" stroke-width="1"/>
+  <circle cx="600" cy="450" r="180" stroke="#2A2A32" stroke-width="1.5"/>
+  <text x="600" y="458" text-anchor="middle" fill="#5D5A54" font-family="monospace" font-size="24" letter-spacing="10">COLLECTION</text>
+</svg>
+

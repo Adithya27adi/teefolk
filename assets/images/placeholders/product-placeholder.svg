@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#111115"/>
+  <rect x="24" y="24" width="752" height="952" stroke="#24242B" stroke-width="2"/>
+  <path d="M400 280L450 380L560 396L480 474L498 584L400 532L302 584L320 474L240 396L350 380L400 280Z" stroke="#2E2E37" stroke-width="2"/>
+  <circle cx="400" cy="445" r="140" stroke="#24242B" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text x="400" y="690" text-anchor="middle" fill="#6F6C66" font-family="monospace" font-size="22" letter-spacing="8">TEEFOLK ARCHIVE</text>
+  <text x="400" y="726" text-anchor="middle" fill="#4B4945" font-family="monospace" font-size="14" letter-spacing="4">IMAGE UNAVAILABLE</text>
+</svg>
+
