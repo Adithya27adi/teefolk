@@ -10,7 +10,7 @@ export const TEEFOLK_CONFIG = {
     brandName: 'TEEFOLK',
     tagline: 'Experimental Gothic & Dark Editorial Streetwear',
     // Set your final custom domain once configured (e.g. 'https://teefolk.in')
-    publicBaseUrl: '',
+    publicBaseUrl: 'https://teefolk.in',
     fallbackCatalogueUrl: './data/fallback-products.json',
   },
 

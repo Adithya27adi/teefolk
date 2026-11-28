@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
 
-# Update the Sitemap URL below once your custom domain is live
-# Sitemap: https://your-domain.example/sitemap.xml
+Sitemap: https://teefolk.in/sitemap.xml
 
