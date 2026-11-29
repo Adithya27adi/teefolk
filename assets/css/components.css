@@ -239,13 +239,24 @@
 }
 
 .hero__kicker {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--accent-hover);
+}
+
+.hero__kicker::before,
+.hero__kicker::after {
+  content: "";
+  width: clamp(24px, 6vw, 48px);
+  height: 1px;
+  background: rgba(243, 241, 237, 0.55);
 }
 
 .hero__title {
@@ -258,6 +269,15 @@
   margin-top: 1rem;
   margin-bottom: 1.15rem;
   color: #f4f4f6;
+}
+
+.hero__title::after {
+  content: "";
+  display: block;
+  width: 140px;
+  height: 2px;
+  margin: 0.75rem auto 0;
+  background: linear-gradient(90deg, transparent 0%, var(--accent-hover) 50%, transparent 100%);
 }
 
 .hero__accent {
