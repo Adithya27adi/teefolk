@@ -271,15 +271,6 @@
   color: #f4f4f6;
 }
 
-.hero__title::after {
-  content: "";
-  display: block;
-  width: 140px;
-  height: 2px;
-  margin: 0.75rem auto 0;
-  background: linear-gradient(90deg, transparent 0%, var(--accent-hover) 50%, transparent 100%);
-}
-
 .hero__accent {
   color: var(--accent-hover);
 }
