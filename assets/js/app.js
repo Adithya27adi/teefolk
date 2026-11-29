@@ -147,10 +147,11 @@ function initHeroCarousel(heroSlides) {
   if (!arcStage || !slidesContainer) return;
 
   const defaults = {
-    tag: tagEl?.textContent || '',
+    tag: slides[0]?.tag || tagEl?.textContent || '',
+    heading: slides[0]?.heading || '',
     headingHtml: headingEl?.innerHTML || '',
-    desc: descEl?.textContent || '',
-    ctaLabel: ctaLabelEl?.textContent || 'Explore Categories',
+    desc: slides[0]?.description || descEl?.textContent || '',
+    ctaLabel: slides[0]?.button_text || ctaLabelEl?.textContent || 'Explore Categories',
     ctaLink: ctaEl?.getAttribute('href') || 'collections.html',
   };
 
@@ -232,8 +233,41 @@ function initHeroCarousel(heroSlides) {
     const slide = slides[currentIdx];
     if (tagEl) tagEl.textContent = slide.tag || defaults.tag;
     if (headingEl) {
-      if (slide.heading) headingEl.textContent = slide.heading;
-      else headingEl.innerHTML = defaults.headingHtml;
+      const resolvedHeading = slide.heading || defaults.heading;
+      if (resolvedHeading) {
+        const words = resolvedHeading.trim().split(/\s+/);
+        headingEl.replaceChildren();
+        if (words.length >= 3) {
+          const midIdx = Math.floor(words.length / 2);
+          words.forEach((word, i) => {
+            if (i > 0) headingEl.appendChild(document.createTextNode(' '));
+            if (i === midIdx) {
+              const span = document.createElement('span');
+              span.className = 'hero__accent';
+              span.textContent = word;
+              headingEl.appendChild(span);
+            } else {
+              headingEl.appendChild(document.createTextNode(word));
+            }
+          });
+        } else if (words.length === 2) {
+          headingEl.appendChild(document.createTextNode(`${words[0]} `));
+          const span = document.createElement('span');
+          span.className = 'hero__accent';
+          span.textContent = words[1];
+          headingEl.appendChild(span);
+        } else {
+          const single = words[0] || '';
+          const splitAt = Math.ceil(single.length / 2);
+          headingEl.appendChild(document.createTextNode(single.slice(0, splitAt)));
+          const span = document.createElement('span');
+          span.className = 'hero__accent';
+          span.textContent = single.slice(splitAt);
+          headingEl.appendChild(span);
+        }
+      } else {
+        headingEl.innerHTML = defaults.headingHtml;
+      }
     }
     if (descEl) descEl.textContent = slide.description || defaults.desc;
     if (ctaLabelEl) ctaLabelEl.textContent = slide.button_text || defaults.ctaLabel;

@@ -243,24 +243,30 @@
 }
 
 .hero__title {
-  font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
-  font-weight: 300;
-  font-size: clamp(2.85rem, 7.5vw, 6.25rem);
-  line-height: 0.94;
-  letter-spacing: -0.02em;
+  font-family: 'Saira Stencil One', var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 5.5vw, 4.35rem);
+  line-height: 0.98;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  margin-top: 1.15rem;
+  margin-top: 1rem;
   margin-bottom: 1.15rem;
-  color: #f4f1ea;
+  color: #f4f4f6;
+}
+
+.hero__accent {
+  color: var(--accent-hover);
 }
 
 .hero__subtitle {
+  font-family: var(--font-sans);
   font-size: clamp(0.95rem, 1.4vw, 1.05rem);
-  color: rgba(226, 232, 240, 0.7);
+  font-weight: 400;
+  color: rgba(226, 232, 240, 0.76);
   max-width: 44ch;
   margin-inline: auto;
   margin-bottom: 1.9rem;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .hero__actions {
@@ -928,7 +934,7 @@
   color: var(--text-muted);
 }
 
-.product-info__tag + .product-info__tag::before {
+.product-info__tag+.product-info__tag::before {
   content: "·";
   margin-right: 0.5rem;
   color: var(--accent);
@@ -1264,9 +1270,17 @@
 }
 
 @keyframes likePop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.28); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(1.28);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
 .like-btn--detail {
