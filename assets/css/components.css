@@ -268,7 +268,12 @@
   text-transform: uppercase;
   margin-top: 1rem;
   margin-bottom: 1.15rem;
-  color: #f4f4f6;
+  background: linear-gradient(180deg, #ffffff 30%, #c6c9d2 68%, #6d707a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.75px #070709;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.85));
 }
 
 .hero__accent {
