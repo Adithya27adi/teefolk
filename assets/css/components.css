@@ -272,7 +272,7 @@
 }
 
 .hero__accent {
-  color: var(--accent-hover);
+  color: inherit;
 }
 
 .hero__subtitle {
