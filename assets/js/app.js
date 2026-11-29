@@ -373,7 +373,7 @@ function initFeedbackForm() {
   const submitBtn = form.querySelector('[data-feedback-submit]');
   const statusEl = form.querySelector('[data-feedback-status]');
 
-  const defaultUploadText = fileNameEl?.textContent || 'Attach an AI-generated or reference image (max 5 MB)';
+  const defaultUploadText = fileNameEl?.textContent || 'Attach image';
   let selectedFile = null;
 
   const clearImage = () => {
