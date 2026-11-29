@@ -117,6 +117,9 @@ export function createProductCard(product) {
   const body = document.createElement('div');
   body.className = 'product-card__body';
 
+  const info = document.createElement('div');
+  info.className = 'product-card__info';
+
   const cat = document.createElement('span');
   cat.className = 'product-card__cat';
   cat.textContent = product.category_name;
@@ -125,16 +128,25 @@ export function createProductCard(product) {
   title.className = 'product-card__title';
   title.textContent = product.product_name;
 
-  body.append(cat, title);
+  info.append(cat, title);
+  body.appendChild(info);
 
   if (typeof product.minPrice === 'number' && product.minPrice > 0) {
+    const priceCol = document.createElement('div');
+    priceCol.className = 'product-card__price-col';
+
+    if (product.hasMultiplePrices) {
+      const fromLabel = document.createElement('span');
+      fromLabel.className = 'product-card__from';
+      fromLabel.textContent = 'From';
+      priceCol.appendChild(fromLabel);
+    }
+
     const priceRow = document.createElement('p');
     priceRow.className = 'product-card__price';
 
     const offerSpan = document.createElement('span');
-    offerSpan.textContent = product.hasMultiplePrices
-      ? `From ₹${product.minPrice}`
-      : `₹${product.minPrice}`;
+    offerSpan.textContent = `₹${product.minPrice}`;
     priceRow.appendChild(offerSpan);
 
     if (typeof product.minActualPrice === 'number' && product.minActualPrice > product.minPrice) {
@@ -144,7 +156,8 @@ export function createProductCard(product) {
       priceRow.appendChild(actualSpan);
     }
 
-    body.appendChild(priceRow);
+    priceCol.appendChild(priceRow);
+    body.appendChild(priceCol);
   }
 
   card.append(media, body);
