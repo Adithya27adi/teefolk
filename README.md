@@ -98,6 +98,18 @@ teefolk/
 
 ---
 
+## 4b. Setting Up Supabase (Likes & Customer Feedback)
+
+1. Create a free project at **https://supabase.com**.
+2. Open **SQL Editor → New Query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and click **Run**.
+   - This creates `product_likes` (with a unique `(product_id, visitor_id)` constraint), `customer_feedback`, Row Level Security (RLS) policies, and the `get_like_summary` / `toggle_product_like` RPC functions.
+3. Go to **Project Settings → API** and copy:
+   - **Project URL** (`https://xxxx.supabase.co`)
+   - **`anon` / public publishable key** *(NEVER copy the `service_role` secret key!)*
+4. Paste both into `supabase.url` and `supabase.anonKey` in [`assets/js/config.js`](assets/js/config.js).
+
+---
+
 ## 5. GitHub Pages Deployment
 
 1. Create a new GitHub repository (e.g. `teefolk-catalogue`) and push all files in this folder to the `main` branch.

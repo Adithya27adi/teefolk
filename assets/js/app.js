@@ -23,6 +23,13 @@ import {
   buildGeneralWhatsAppUrl,
   buildWhatsAppEnquiryUrl,
 } from './whatsapp.js';
+import {
+  createLikeButton,
+  fetchLikeSummary,
+  getLikeState,
+  isSupabaseConfigured,
+} from './likes.js';
+import { submitCustomerFeedback } from './feedback.js';
 
 function refreshIcons() {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -143,7 +150,7 @@ function initHeroCarousel(heroSlides) {
     tag: tagEl?.textContent || '',
     headingHtml: headingEl?.innerHTML || '',
     desc: descEl?.textContent || '',
-    ctaLabel: ctaLabelEl?.textContent || 'Explore Collections',
+    ctaLabel: ctaLabelEl?.textContent || 'Explore Categories',
     ctaLink: ctaEl?.getAttribute('href') || 'collections.html',
   };
 
@@ -304,20 +311,122 @@ function initHeroCarousel(heroSlides) {
   applySlide(0);
 }
 
+/**
+ * Sorts active products by live like count descending (ties broken by product_id).
+ * Excludes products with 0 likes.
+ */
+function getRankedLovedProducts(products) {
+  return products
+    .filter((p) => getLikeState(p.product_id).count > 0)
+    .sort((a, b) => {
+      const diff = getLikeState(b.product_id).count - getLikeState(a.product_id).count;
+      if (diff !== 0) return diff;
+      return a.product_id.localeCompare(b.product_id);
+    });
+}
+
+function initFeedbackForm() {
+  const form = document.querySelector('[data-feedback-form]');
+  if (!form) return;
+
+  const textarea = form.querySelector('[data-feedback-input]');
+  const whatsappInput = form.querySelector('[data-feedback-whatsapp]');
+  const fileInput = form.querySelector('[data-feedback-file]');
+  const fileNameEl = form.querySelector('[data-feedback-file-name]');
+  const previewWrap = form.querySelector('[data-feedback-preview]');
+  const previewImg = form.querySelector('[data-feedback-preview-img]');
+  const removeBtn = form.querySelector('[data-feedback-remove]');
+  const submitBtn = form.querySelector('[data-feedback-submit]');
+  const statusEl = form.querySelector('[data-feedback-status]');
+
+  const defaultUploadText = fileNameEl?.textContent || 'Attach an AI-generated or reference image (max 5 MB)';
+  let selectedFile = null;
+
+  const clearImage = () => {
+    selectedFile = null;
+    if (fileInput) fileInput.value = '';
+    if (fileNameEl) fileNameEl.textContent = defaultUploadText;
+    if (previewImg) previewImg.src = '';
+    if (previewWrap) previewWrap.hidden = true;
+  };
+
+  if (fileInput) {
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      if (!file) {
+        clearImage();
+        return;
+      }
+      selectedFile = file;
+      if (fileNameEl) fileNameEl.textContent = file.name;
+      if (previewImg && previewWrap) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          previewImg.src = String(reader.result || '');
+          previewWrap.hidden = false;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  if (removeBtn) {
+    removeBtn.addEventListener('click', clearImage);
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!textarea || !submitBtn || !statusEl) return;
+
+    statusEl.hidden = true;
+    statusEl.className = 'feedback-status';
+
+    submitBtn.disabled = true;
+    const origLabel = submitBtn.textContent;
+    submitBtn.textContent = selectedFile ? 'Uploading...' : 'Sending...';
+
+    const result = await submitCustomerFeedback({
+      feedback: textarea.value,
+      whatsappNumber: whatsappInput ? whatsappInput.value : '',
+      imageFile: selectedFile,
+    });
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = origLabel;
+
+    statusEl.hidden = false;
+    statusEl.textContent = result.message;
+    statusEl.className = `feedback-status ${result.ok ? 'feedback-status--success' : 'feedback-status--error'}`;
+
+    if (result.ok) {
+      textarea.value = '';
+      if (whatsappInput) whatsappInput.value = '';
+      clearImage();
+    }
+  });
+}
+
 /* --------------------------------------------------------------------------
  * Page: Homepage (`index.html`)
  * -------------------------------------------------------------------------- */
 async function initHomePage() {
   const featuredContainer = document.querySelector('[data-featured-collections]');
   const recentContainer = document.querySelector('[data-recent-designs]');
+  const lovedContainer = document.querySelector('[data-loved-designs]');
+  const lovedCta = document.querySelector('[data-loved-cta]');
   const allCategoriesContainer = document.querySelector('[data-all-categories]');
 
   renderSkeletonGrid(featuredContainer, 3, 'category');
   renderSkeletonGrid(recentContainer, 4, 'product');
+  renderSkeletonGrid(lovedContainer, 4, 'product');
 
   const { categories, products, heroSlides, warning } = await loadCatalogue();
+  // Fetch Supabase like counts asynchronously without delaying product display
+  fetchLikeSummary();
+
   renderStatusWarning(warning);
   initHeroCarousel(heroSlides);
+  initFeedbackForm();
 
   const counts = countProductsByCategory(products);
 
@@ -351,6 +460,32 @@ async function initHomePage() {
     }
   }
 
+  const renderTopLoved = () => {
+    if (!lovedContainer) return;
+    lovedContainer.replaceChildren();
+    const ranked = getRankedLovedProducts(products);
+    const topFive = ranked.slice(0, 5);
+
+    if (topFive.length === 0) {
+      if (lovedCta) lovedCta.hidden = true;
+      renderStateBox(lovedContainer, {
+        title: 'No Votes Yet',
+        message: isSupabaseConfigured()
+          ? 'Tap the heart on any design to vote for your favourites.'
+          : 'Customer favourites will appear here once Supabase is connected in assets/js/config.js.',
+      });
+    } else {
+      if (lovedCta) lovedCta.hidden = false;
+      topFive.forEach((prod) => {
+        lovedContainer.appendChild(createProductCard(prod));
+      });
+    }
+    refreshIcons();
+  };
+
+  renderTopLoved();
+  window.addEventListener('teefolk:likes-updated', renderTopLoved);
+
   if (allCategoriesContainer) {
     allCategoriesContainer.replaceChildren();
     categories.forEach((cat) => {
@@ -375,19 +510,20 @@ async function initCollectionsPage() {
   renderSkeletonGrid(grid, 6, 'category');
 
   const { categories, products, warning } = await loadCatalogue();
+  fetchLikeSummary();
   renderStatusWarning(warning);
 
   const counts = countProductsByCategory(products);
 
   if (countEl) {
-    countEl.textContent = `${categories.length} Active ${categories.length === 1 ? 'Collection' : 'Collections'}`;
+    countEl.textContent = `${categories.length} Active ${categories.length === 1 ? 'Category' : 'Categories'}`;
   }
 
   if (grid) {
     grid.replaceChildren();
     if (categories.length === 0) {
       renderStateBox(grid, {
-        title: 'No Active Collections',
+        title: 'No Active Categories',
         message: 'Check back soon or verify active categories in your Google Sheet.',
         actionLabel: 'Back to Home',
         actionHref: 'index.html',
@@ -420,6 +556,7 @@ async function initCategoryPage() {
   renderSkeletonGrid(grid, 8, 'product');
 
   const { categories, products, warning } = await loadCatalogue();
+  fetchLikeSummary();
   renderStatusWarning(warning);
 
   let activeSlug = initialSlug;
@@ -544,6 +681,7 @@ async function initProductPage() {
   const breadcrumbName = document.querySelector('[data-product-breadcrumb-name]');
 
   const { products, warning } = await loadCatalogue();
+  fetchLikeSummary();
   renderStatusWarning(warning);
 
   const product = products.find(
@@ -631,6 +769,11 @@ async function initProductPage() {
   setText('[data-product-category]', product.category_name);
   setText('[data-product-title]', product.product_name);
 
+  const likeSlot = document.querySelector('[data-product-like-slot]');
+  if (likeSlot) {
+    likeSlot.replaceChildren(createLikeButton(product, { variant: 'detail' }));
+  }
+
   const descEl = document.querySelector('[data-product-desc]');
   if (descEl) {
     if (product.description) {
@@ -641,14 +784,70 @@ async function initProductPage() {
     }
   }
 
-  // WhatsApp Enquiry CTA
+  // Variant Selection (Quality + Dynamic Price, Color, Size) & WhatsApp CTA
+  const priceEl = document.querySelector('[data-product-price]');
+  const variantGroupsEl = document.querySelector('[data-variant-groups]');
+  const qualityGroupEl = document.querySelector('[data-quality-group]');
+  const qualityOptionsEl = document.querySelector('[data-quality-options]');
+  const colorGroupEl = document.querySelector('[data-color-group]');
+  const colorOptionsEl = document.querySelector('[data-color-options]');
+  const sizeGroupEl = document.querySelector('[data-size-group]');
+  const sizeOptionsEl = document.querySelector('[data-size-options]');
+
   const waBtn = document.querySelector('[data-buy-whatsapp]');
   const waNote = document.querySelector('[data-whatsapp-note]');
-  if (waBtn) {
+
+  // Default to the lowest-priced quality so the detail price always matches the product card
+  let defaultQualityIdx = 0;
+  if (Array.isArray(product.qualityOptions) && product.qualityOptions.length > 1) {
+    let lowest = Infinity;
+    product.qualityOptions.forEach((opt, idx) => {
+      if (typeof opt.price === 'number' && opt.price > 0 && opt.price < lowest) {
+        lowest = opt.price;
+        defaultQualityIdx = idx;
+      }
+    });
+  }
+
+  const defaultQuality = product.qualityOptions?.[defaultQualityIdx];
+  const selection = {
+    quality: defaultQuality?.label || '',
+    price: defaultQuality?.price ?? product.minPrice ?? null,
+    actualPrice: defaultQuality?.actualPrice ?? product.minActualPrice ?? null,
+    color: product.colors?.[0] || '',
+    size: product.sizes?.[0] || '',
+  };
+
+  const updatePriceAndWhatsApp = () => {
+    if (priceEl) {
+      if (typeof selection.price === 'number' && selection.price > 0) {
+        priceEl.replaceChildren();
+        const offerSpan = document.createElement('span');
+        offerSpan.textContent = `₹${selection.price}`;
+        priceEl.appendChild(offerSpan);
+
+        if (typeof selection.actualPrice === 'number' && selection.actualPrice > selection.price) {
+          const actualSpan = document.createElement('del');
+          actualSpan.className = 'price-actual';
+          actualSpan.textContent = `₹${selection.actualPrice}`;
+          priceEl.appendChild(actualSpan);
+        }
+        priceEl.hidden = false;
+      } else {
+        priceEl.hidden = true;
+      }
+    }
+
+    if (!waBtn) return;
+
     const waUrl = buildWhatsAppEnquiryUrl({
       productName: product.product_name,
       productId: product.product_id,
       categoryName: product.category_name,
+      quality: selection.quality,
+      price: selection.price,
+      color: selection.color,
+      size: selection.size,
       productUrl: window.location.href,
     });
 
@@ -665,12 +864,143 @@ async function initProductPage() {
       if (waNote) {
         waNote.textContent = 'WhatsApp number placeholder: set `contact.whatsappNumber` in assets/js/config.js to activate direct enquiry.';
       }
-      waBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        alert('WhatsApp business number is not configured yet. Update `contact.whatsappNumber` in assets/js/config.js.');
-      });
     }
+  };
+
+  const STREETWEAR_COLORS = {
+    black: '#0c0c0e',
+    'jet black': '#08080a',
+    white: '#f6f6f6',
+    'off-white': '#ede8dc',
+    'off white': '#ede8dc',
+    cream: '#f3ebd8',
+    ivory: '#f7f3e8',
+    beige: '#d6c7ae',
+    sand: '#c9b79c',
+    charcoal: '#32343a',
+    grey: '#7a7d85',
+    gray: '#7a7d85',
+    ash: '#a3a5ab',
+    red: '#c82828',
+    crimson: '#9e1c20',
+    maroon: '#61161e',
+    burgundy: '#5c1624',
+    navy: '#182642',
+    blue: '#25529e',
+    olive: '#4f5d38',
+    sage: '#7d8c73',
+    green: '#1f5c3a',
+    brown: '#5b3c28',
+    coffee: '#4b3324',
+    lavender: '#b4a7d6',
+    purple: '#5b2e82',
+    yellow: '#e2b535',
+    orange: '#d45d24',
+  };
+
+  const resolveSwatchColor = (name) => {
+    const key = String(name || '').trim().toLowerCase();
+    if (STREETWEAR_COLORS[key]) return STREETWEAR_COLORS[key];
+    if (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('color', key)) {
+      return key;
+    }
+    return null;
+  };
+
+  const renderVariantButtons = (container, items, getLabel, onSelect, initialIdx = 0, isColor = false) => {
+    if (!container || !items || items.length === 0) return false;
+    container.replaceChildren();
+
+    items.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isInitial = idx === initialIdx;
+      btn.className = `variant-btn${isColor ? ' variant-btn--color' : ''}${isInitial ? ' is-active' : ''}`;
+      btn.setAttribute('aria-pressed', String(isInitial));
+
+      const label = getLabel(item);
+      if (isColor) {
+        const swatchHex = resolveSwatchColor(label);
+        if (swatchHex) {
+          const dot = document.createElement('span');
+          dot.className = 'color-swatch';
+          dot.style.backgroundColor = swatchHex;
+          dot.setAttribute('aria-hidden', 'true');
+          btn.appendChild(dot);
+        }
+      }
+
+      const textNode = document.createElement('span');
+      textNode.textContent = label;
+      btn.appendChild(textNode);
+
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.variant-btn').forEach((b) => {
+          const isSelected = b === btn;
+          b.classList.toggle('is-active', isSelected);
+          b.setAttribute('aria-pressed', String(isSelected));
+        });
+        onSelect(item);
+        updatePriceAndWhatsApp();
+      });
+
+      container.appendChild(btn);
+    });
+
+    return true;
+  };
+
+  const hasQuality = renderVariantButtons(
+    qualityOptionsEl,
+    product.qualityOptions,
+    (opt) => opt.label,
+    (opt) => {
+      selection.quality = opt.label;
+      selection.price = opt.price;
+      selection.actualPrice = opt.actualPrice;
+    },
+    defaultQualityIdx
+  );
+  if (qualityGroupEl) qualityGroupEl.hidden = !hasQuality;
+
+  const hasColor = renderVariantButtons(
+    colorOptionsEl,
+    product.colors,
+    (c) => c,
+    (c) => {
+      selection.color = c;
+    },
+    0,
+    true
+  );
+  if (colorGroupEl) colorGroupEl.hidden = !hasColor;
+
+  const hasSize = renderVariantButtons(
+    sizeOptionsEl,
+    product.sizes,
+    (s) => s,
+    (s) => {
+      selection.size = s;
+    }
+  );
+  if (sizeGroupEl) sizeGroupEl.hidden = !hasSize;
+
+  if (variantGroupsEl) {
+    variantGroupsEl.hidden = !(hasQuality || hasColor || hasSize);
   }
+
+  if (waBtn && !buildWhatsAppEnquiryUrl({
+    productName: product.product_name,
+    productId: product.product_id,
+    categoryName: product.category_name,
+  })) {
+    waBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('WhatsApp business number is not configured yet. Update `contact.whatsappNumber` in assets/js/config.js.');
+    });
+  }
+
+  updatePriceAndWhatsApp();
 
   // Related Designs from the same category
   const related = products
@@ -693,6 +1023,191 @@ async function initProductPage() {
 }
 
 /* --------------------------------------------------------------------------
+ * Page: All Loved Products (`loved.html`)
+ * -------------------------------------------------------------------------- */
+async function initLovedPage() {
+  const grid = document.querySelector('[data-loved-all-grid]');
+  const pillsContainer = document.querySelector('[data-loved-pills]');
+  const searchInput = document.querySelector('[data-loved-search]');
+  const countEl = document.querySelector('[data-loved-count]');
+  const loadMoreWrap = document.querySelector('[data-loved-load-more-wrap]');
+  const loadMoreBtn = document.querySelector('[data-loved-load-more]');
+
+  renderSkeletonGrid(grid, 8, 'product');
+
+  const { categories, products, warning } = await loadCatalogue();
+  fetchLikeSummary();
+  renderStatusWarning(warning);
+
+  const PAGE_SIZE = 12;
+  let visibleLimit = PAGE_SIZE;
+  let activeSlug = '';
+  let searchQuery = '';
+
+  const renderPills = () => {
+    if (!pillsContainer) return;
+    pillsContainer.replaceChildren();
+
+    const makePill = (label, slug) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `filter-pill${activeSlug === slug ? ' is-active' : ''}`;
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        activeSlug = slug;
+        visibleLimit = PAGE_SIZE;
+        renderPills();
+        renderList();
+      });
+      return btn;
+    };
+
+    pillsContainer.appendChild(makePill('All', ''));
+    categories.forEach((cat) => {
+      pillsContainer.appendChild(makePill(cat.category_name, cat.slug));
+    });
+  };
+
+  const renderList = () => {
+    if (!grid) return;
+    const ranked = getRankedLovedProducts(products);
+    const filtered = filterProducts(ranked, {
+      query: searchQuery,
+      categorySlug: activeSlug,
+    });
+
+    if (countEl) {
+      countEl.textContent = `${filtered.length} Loved ${filtered.length === 1 ? 'Design' : 'Designs'}`;
+    }
+
+    grid.replaceChildren();
+    if (filtered.length === 0) {
+      if (loadMoreWrap) loadMoreWrap.hidden = true;
+      renderStateBox(grid, {
+        title: ranked.length === 0 ? 'No Loved Designs Yet' : 'No Matching Designs',
+        message: ranked.length === 0
+          ? (isSupabaseConfigured()
+            ? 'Be the first to tap the heart on any design in the catalogue.'
+            : 'Customer favourites will appear here once Supabase is connected in assets/js/config.js.')
+          : 'Try clearing your search or selecting another category.',
+        actionLabel: 'Explore All Designs',
+        actionHref: 'category.html',
+      });
+      return;
+    }
+
+    const slice = filtered.slice(0, visibleLimit);
+    slice.forEach((prod) => {
+      grid.appendChild(createProductCard(prod));
+    });
+
+    if (loadMoreWrap) {
+      loadMoreWrap.hidden = filtered.length <= visibleLimit;
+    }
+
+    refreshIcons();
+  };
+
+  if (searchInput) {
+    searchInput.addEventListener(
+      'input',
+      debounce((e) => {
+        searchQuery = e.target.value;
+        visibleLimit = PAGE_SIZE;
+        renderList();
+      }, 150)
+    );
+  }
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      visibleLimit += PAGE_SIZE;
+      renderList();
+    });
+  }
+
+  renderPills();
+  renderList();
+  window.addEventListener('teefolk:likes-updated', renderList);
+}
+
+/* --------------------------------------------------------------------------
+ * Floating Scroll Offer Banner (dynamic from OFFER sheet or config default)
+ * -------------------------------------------------------------------------- */
+function initFloatingOffer(offer) {
+  if (!offer || !offer.active || !offer.message) return;
+
+  const bar = document.createElement('aside');
+  bar.className = 'offer-float';
+  bar.setAttribute('aria-label', offer.title || 'Launching Offer');
+
+  const linesWrap = document.createElement('div');
+  linesWrap.className = 'offer-float__lines';
+
+  const title = document.createElement('span');
+  title.className = 'offer-float__title';
+  title.textContent = offer.title || 'Launching Offer';
+  linesWrap.appendChild(title);
+
+  // Split message into compact lines at '·' or '.' so it stays narrow
+  const parts = String(offer.message)
+    .split(/\s*[·.]\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  parts.forEach((part) => {
+    const line = document.createElement('span');
+    line.className = 'offer-float__text';
+
+    const priceMatch = part.match(/(₹\s*\d[\d,]*)/);
+    if (priceMatch) {
+      const labelText = part.replace(priceMatch[0], '').trim();
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = labelText;
+
+      const priceSpan = document.createElement('span');
+      priceSpan.className = 'offer-float__price';
+      priceSpan.textContent = priceMatch[0].replace(/\s+/g, '');
+
+      line.append(labelSpan, priceSpan);
+    } else {
+      line.textContent = part;
+    }
+
+    linesWrap.appendChild(line);
+  });
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'offer-float__close';
+  closeBtn.setAttribute('aria-label', 'Close offer');
+
+  const closeIcon = document.createElement('i');
+  closeIcon.setAttribute('data-lucide', 'x');
+  closeIcon.setAttribute('aria-hidden', 'true');
+  closeBtn.appendChild(closeIcon);
+
+  let dismissed = false;
+  closeBtn.addEventListener('click', () => {
+    dismissed = true;
+    bar.classList.remove('is-visible');
+    setTimeout(() => bar.remove(), 220);
+  });
+
+  bar.append(linesWrap, closeBtn);
+  document.body.appendChild(bar);
+  refreshIcons();
+
+  const onScroll = () => {
+    if (dismissed) return;
+    bar.classList.toggle('is-visible', window.scrollY > 200);
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
+
+/* --------------------------------------------------------------------------
  * Bootstrapping
  * -------------------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
@@ -704,5 +1219,10 @@ document.addEventListener('DOMContentLoaded', () => {
   else if (page === 'collections') initCollectionsPage();
   else if (page === 'category') initCategoryPage();
   else if (page === 'product') initProductPage();
+  else if (page === 'loved') initLovedPage();
+
+  if (page !== '404') {
+    loadCatalogue().then(({ offer }) => initFloatingOffer(offer));
+  }
 });
 

@@ -9,6 +9,7 @@
 import { TEEFOLK_CONFIG } from './config.js';
 
 let inMemoryCatalogue = null;
+let inFlightCataloguePromise = null;
 
 /**
  * Normalizes boolean-like values from Google Sheets ("TRUE", "true", "1", "yes").
@@ -146,6 +147,66 @@ function normalizeCategories(rawCategories) {
 }
 
 /**
+ * Parses comma-separated list values such as "Black, Off-White, Charcoal".
+ * @param {unknown} raw
+ * @returns {string[]}
+ */
+function parseCsvList(raw) {
+  return String(raw ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Parses "240 GSM Drop Shoulder:1199/799, 180 GSM Regular:899/599"
+ * (or single-price "240 GSM Drop Shoulder:799") into structured options.
+ * @param {unknown} raw
+ * @returns {{ label: string, price: number | null, actualPrice: number | null }[]}
+ */
+function parseQualityPrices(raw) {
+  const entries = parseCsvList(raw);
+  const parsed = [];
+
+  for (const entry of entries) {
+    const colonIdx = entry.lastIndexOf(':');
+    if (colonIdx === -1) {
+      parsed.push({ label: entry, price: null, actualPrice: null });
+      continue;
+    }
+
+    const label = entry.slice(0, colonIdx).trim();
+    const pricePart = entry.slice(colonIdx + 1).trim();
+    const nums = pricePart
+      .split('/')
+      .map((part) => Number(part.replace(/[^\d.]/g, '')))
+      .filter((n) => Number.isFinite(n) && n > 0);
+
+    if (!label) continue;
+
+    if (nums.length >= 2) {
+      const offer = Math.min(nums[0], nums[1]);
+      const actual = Math.max(nums[0], nums[1]);
+      parsed.push({
+        label,
+        price: offer,
+        actualPrice: actual > offer ? actual : null,
+      });
+    } else if (nums.length === 1) {
+      parsed.push({
+        label,
+        price: nums[0],
+        actualPrice: null,
+      });
+    } else {
+      parsed.push({ label, price: null, actualPrice: null });
+    }
+  }
+
+  return parsed;
+}
+
+/**
  * Validates and normalizes raw product objects.
  * Ignores inactive products, products missing ID/name, or products whose
  * category is missing or inactive.
@@ -177,6 +238,13 @@ function normalizeProducts(rawProducts, categoryMap) {
     seenIds.add(productId);
     const image1 = String(row.image_1 ?? '').trim();
     const image2 = String(row.image_2 ?? '').trim();
+    const qualityOptions = parseQualityPrices(row.quality_prices);
+    const numericPrices = qualityOptions
+      .map((q) => q.price)
+      .filter((p) => typeof p === 'number' && p > 0);
+    const minOption = qualityOptions
+      .filter((q) => typeof q.price === 'number' && q.price > 0)
+      .sort((a, b) => a.price - b.price)[0];
 
     products.push({
       product_id: productId,
@@ -187,6 +255,12 @@ function normalizeProducts(rawProducts, categoryMap) {
       description: String(row.description ?? '').trim(),
       image_1: image1,
       image_2: image2 || image1, // Graceful fallback if second image is empty
+      qualityOptions,
+      colors: parseCsvList(row.colors),
+      sizes: parseCsvList(row.sizes),
+      minPrice: minOption ? minOption.price : null,
+      minActualPrice: minOption ? minOption.actualPrice : null,
+      hasMultiplePrices: new Set(numericPrices).size > 1,
       active: true,
     });
   }
@@ -219,6 +293,32 @@ function normalizeHeroSlides(rawSlides) {
     });
   }
   return slides;
+}
+
+/**
+ * Validates and normalizes the optional `OFFER` sheet tab (`title`, `message`, `active`).
+ * Falls back to `TEEFOLK_CONFIG.defaultOffer` when `offerCsvUrl` is not configured.
+ * @param {Record<string, unknown>[]} rawOffers
+ */
+function normalizeOffer(rawOffers) {
+  if (!Array.isArray(rawOffers) || rawOffers.length === 0) {
+    return null;
+  }
+
+  for (const row of rawOffers) {
+    if (!parseActiveFlag(row.active)) continue;
+    const message = String(row.message ?? '').trim();
+    if (!message) continue;
+
+    return {
+      active: true,
+      title: String(row.title ?? '').trim() || 'Launching Offer',
+      message,
+    };
+  }
+
+  // Sheet exists and has rows, but none are active -> hide offer
+  return { active: false, title: '', message: '' };
 }
 
 /**
@@ -285,86 +385,106 @@ export async function loadCatalogue(options = {}) {
     return inMemoryCatalogue;
   }
 
-  if (!forceRefresh) {
-    const cached = readCache();
-    if (cached) {
-      inMemoryCatalogue = { ...cached, source: 'cache', warning: null };
-      return inMemoryCatalogue;
-    }
+  if (!forceRefresh && inFlightCataloguePromise) {
+    return inFlightCataloguePromise;
   }
 
-  const { categoriesCsvUrl, productsCsvUrl, heroCsvUrl, requestTimeoutMs } = TEEFOLK_CONFIG.sheets;
-  const hasSheetsConfig = Boolean(categoriesCsvUrl && productsCsvUrl);
-
-  if (hasSheetsConfig) {
+  inFlightCataloguePromise = (async () => {
     try {
-      const requests = [
-        fetchWithTimeout(categoriesCsvUrl, requestTimeoutMs),
-        fetchWithTimeout(productsCsvUrl, requestTimeoutMs),
-        heroCsvUrl ? fetchWithTimeout(heroCsvUrl, requestTimeoutMs).catch(() => null) : Promise.resolve(null),
-      ];
+      if (!forceRefresh) {
+        const cached = readCache();
+        if (cached) {
+          inMemoryCatalogue = { ...cached, source: 'cache', warning: null };
+          return inMemoryCatalogue;
+        }
+      }
 
-      const [catRes, prodRes, heroRes] = await Promise.all(requests);
-      const [catText, prodText, heroText] = await Promise.all([
-        catRes.text(),
-        prodRes.text(),
-        heroRes ? heroRes.text() : Promise.resolve(''),
-      ]);
+      const { categoriesCsvUrl, productsCsvUrl, heroCsvUrl, offerCsvUrl, requestTimeoutMs } = TEEFOLK_CONFIG.sheets;
+      const hasSheetsConfig = Boolean(categoriesCsvUrl && productsCsvUrl);
 
-      const categories = normalizeCategories(parseCsv(catText));
-      const categoryMap = new Map(categories.map((c) => [c.category_id, c]));
-      const products = normalizeProducts(parseCsv(prodText), categoryMap);
-      const heroSlides = heroText ? normalizeHeroSlides(parseCsv(heroText)) : [];
+      if (hasSheetsConfig) {
+        try {
+          const requests = [
+            fetchWithTimeout(categoriesCsvUrl, requestTimeoutMs),
+            fetchWithTimeout(productsCsvUrl, requestTimeoutMs),
+            heroCsvUrl ? fetchWithTimeout(heroCsvUrl, requestTimeoutMs).catch(() => null) : Promise.resolve(null),
+            offerCsvUrl ? fetchWithTimeout(offerCsvUrl, requestTimeoutMs).catch(() => null) : Promise.resolve(null),
+          ];
 
-      const result = {
-        categories,
-        products,
-        heroSlides,
-        source: 'sheets',
-        warning: null,
-      };
+          const [catRes, prodRes, heroRes, offerRes] = await Promise.all(requests);
+          const [catText, prodText, heroText, offerText] = await Promise.all([
+            catRes.text(),
+            prodRes.text(),
+            heroRes ? heroRes.text() : Promise.resolve(''),
+            offerRes ? offerRes.text() : Promise.resolve(''),
+          ]);
 
-      writeCache({ categories, products, heroSlides });
-      inMemoryCatalogue = result;
-      return result;
-    } catch (error) {
-      console.warn('[TEEFOLK] Google Sheets fetch failed, loading local fallback:', error);
+          const categories = normalizeCategories(parseCsv(catText));
+          const categoryMap = new Map(categories.map((c) => [c.category_id, c]));
+          const products = normalizeProducts(parseCsv(prodText), categoryMap);
+          const heroSlides = heroText ? normalizeHeroSlides(parseCsv(heroText)) : [];
+          const parsedOffer = offerText ? normalizeOffer(parseCsv(offerText)) : null;
+          const offer = parsedOffer || TEEFOLK_CONFIG.defaultOffer;
+
+          const result = {
+            categories,
+            products,
+            heroSlides,
+            offer,
+            source: 'sheets',
+            warning: null,
+          };
+
+          writeCache({ categories, products, heroSlides, offer });
+          inMemoryCatalogue = result;
+          return result;
+        } catch (error) {
+          console.warn('[TEEFOLK] Google Sheets fetch failed, loading local fallback:', error);
+        }
+      }
+
+      // Fallback to local JSON catalogue
+      try {
+        const fallbackRes = await fetchWithTimeout(
+          TEEFOLK_CONFIG.site.fallbackCatalogueUrl,
+          requestTimeoutMs
+        );
+        const json = await fallbackRes.json();
+        const categories = normalizeCategories(json.categories);
+        const categoryMap = new Map(categories.map((c) => [c.category_id, c]));
+        const products = normalizeProducts(json.products, categoryMap);
+
+        const warning = hasSheetsConfig
+          ? 'Live catalogue is temporarily unreachable. Showing archived local catalogue.'
+          : null;
+
+        const result = {
+          categories,
+          products,
+          heroSlides: [],
+          offer: TEEFOLK_CONFIG.defaultOffer,
+          source: 'fallback',
+          warning,
+        };
+
+        inMemoryCatalogue = result;
+        return result;
+      } catch (fallbackError) {
+        console.error('[TEEFOLK] Failed to load fallback catalogue:', fallbackError);
+        return {
+          categories: [],
+          products: [],
+          heroSlides: [],
+          offer: TEEFOLK_CONFIG.defaultOffer,
+          source: 'fallback',
+          warning: 'Unable to load catalogue data right now. Please try refreshing the page.',
+        };
+      }
+    } finally {
+      inFlightCataloguePromise = null;
     }
-  }
+  })();
 
-  // Fallback to local JSON catalogue
-  try {
-    const fallbackRes = await fetchWithTimeout(
-      TEEFOLK_CONFIG.site.fallbackCatalogueUrl,
-      requestTimeoutMs
-    );
-    const json = await fallbackRes.json();
-    const categories = normalizeCategories(json.categories);
-    const categoryMap = new Map(categories.map((c) => [c.category_id, c]));
-    const products = normalizeProducts(json.products, categoryMap);
-
-    const warning = hasSheetsConfig
-      ? 'Live catalogue is temporarily unreachable. Showing archived local catalogue.'
-      : null;
-
-    const result = {
-      categories,
-      products,
-      heroSlides: [],
-      source: 'fallback',
-      warning,
-    };
-
-    inMemoryCatalogue = result;
-    return result;
-  } catch (fallbackError) {
-    console.error('[TEEFOLK] Failed to load fallback catalogue:', fallbackError);
-    return {
-      categories: [],
-      products: [],
-      source: 'fallback',
-      warning: 'Unable to load catalogue data right now. Please try refreshing the page.',
-    };
-  }
+  return inFlightCataloguePromise;
 }
 

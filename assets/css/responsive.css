@@ -29,6 +29,14 @@
 }
 
 @media (min-width: 768px) {
+  .site-header {
+    height: 66px;
+  }
+
+  .brand-logo img {
+    height: 38px;
+  }
+
   .nav-links {
     display: flex;
   }

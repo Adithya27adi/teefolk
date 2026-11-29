@@ -60,6 +60,9 @@
       "description": "240 GSM heavyweight boxy fit tee featuring distressed gothic crest artwork across the back and minimal chest mark.",
       "image_1": "./assets/images/placeholders/product-placeholder.svg",
       "image_2": "./assets/images/placeholders/category-placeholder.svg",
+      "quality_prices": "240 GSM Drop Shoulder:1199/799, 180 GSM Regular:899/599",
+      "colors": "Black, Charcoal, Off-White",
+      "sizes": "S, M, L, XL, XXL",
       "active": true
     },
     {

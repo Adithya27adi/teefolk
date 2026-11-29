@@ -8,7 +8,7 @@
 export const TEEFOLK_CONFIG = {
   site: {
     brandName: 'TEEFOLK',
-    tagline: 'Experimental Gothic & Dark Editorial Streetwear',
+    tagline: 'Art Beyond Ordinary',
     // Set your final custom domain once configured (e.g. 'https://teefolk.in')
     publicBaseUrl: 'https://teefolk.in',
     fallbackCatalogueUrl: './data/fallback-products.json',
@@ -30,7 +30,30 @@ export const TEEFOLK_CONFIG = {
     productsCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7oVi7XJHV6NR-y2iDdyevYgSoAQ8L8aMG-azPe1wb0FQB9sR0axJvO-LL_SnwVHKiw2-RryOXUZ8x/pub?gid=555650706&single=true&output=csv',
     // Optional 3rd tab ("HERO") CSV URL for homepage hero carousel slides
     heroCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7oVi7XJHV6NR-y2iDdyevYgSoAQ8L8aMG-azPe1wb0FQB9sR0axJvO-LL_SnwVHKiw2-RryOXUZ8x/pub?gid=271019859&single=true&output=csv',
+    // Optional 4th tab ("OFFER") CSV URL for the floating offer banner
+    offerCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7oVi7XJHV6NR-y2iDdyevYgSoAQ8L8aMG-azPe1wb0FQB9sR0axJvO-LL_SnwVHKiw2-RryOXUZ8x/pub?gid=144894717&single=true&output=csv',
     requestTimeoutMs: 8000,
+  },
+
+  /**
+   * Supabase Configuration (Customer Likes & Feedback)
+   * -------------------------------------------------------------------------
+   * Paste your Supabase Project URL and Public `anon` / publishable key here.
+   * NEVER paste your `service_role` secret key in frontend JavaScript.
+   */
+  supabase: {
+    url: 'https://upfotglabhpvxgoxxnlo.supabase.co',
+    anonKey: 'sb_publishable_kYEEQlpIyiNVhtUzb-V5Fg_1p7PA2bV',
+    visitorStorageKey: 'teefolk_visitor_id',
+  },
+
+  /**
+   * Default Floating Offer (used until an OFFER Google Sheet tab is connected)
+   */
+  defaultOffer: {
+    active: true,
+    title: 'Launching Offer',
+    message: '180 GSM Regular Tee ₹299 · 240 GSM Drop Shoulder ₹399',
   },
 
   /**
@@ -54,7 +77,7 @@ export const TEEFOLK_CONFIG = {
    * Append `?refresh=1` to any page URL to bypass cache immediately.
    */
   cache: {
-    storageKey: 'teefolk_catalogue_cache_v2',
+    storageKey: 'teefolk_catalogue_cache_v5',
     ttlMs: 5 * 60 * 1000, // 5 minutes
   },
 

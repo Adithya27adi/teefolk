@@ -33,7 +33,7 @@
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a class="nav-link" href="index.html">Home</a>
-        <a class="nav-link" href="collections.html">Collections</a>
+        <a class="nav-link" href="collections.html">Categories</a>
         <a class="nav-link" href="category.html">All Designs</a>
         <a class="nav-link" href="about.html">About</a>
       </nav>
@@ -81,7 +81,7 @@
         <nav class="breadcrumb" aria-label="Breadcrumb">
           <a href="index.html">Home</a>
           <span>/</span>
-          <a href="collections.html">Collections</a>
+          <a href="collections.html">Categories</a>
           <span>/</span>
           <a data-product-breadcrumb-cat href="category.html">Collection</a>
           <span>/</span>
@@ -135,20 +135,27 @@
 
             <h1 class="product-info__title" data-product-title>Loading Design...</h1>
 
+            <div class="product-info__price-row">
+              <p class="product-info__price" data-product-price hidden></p>
+              <div data-product-like-slot></div>
+            </div>
+
             <p class="product-info__desc" data-product-desc></p>
 
-            <div class="product-info__specs">
-              <div class="spec-row">
-                <span class="spec-row__label">Design Code</span>
-                <span class="mono-code" data-product-id>---</span>
+            <div class="variant-groups" data-variant-groups hidden>
+              <div class="variant-group" data-quality-group hidden>
+                <span class="variant-group__label">Quality</span>
+                <div class="variant-options" data-quality-options></div>
               </div>
-              <div class="spec-row">
-                <span class="spec-row__label">Collection</span>
-                <span data-product-category>---</span>
+
+              <div class="variant-group" data-color-group hidden>
+                <span class="variant-group__label">Color</span>
+                <div class="variant-options" data-color-options></div>
               </div>
-              <div class="spec-row">
-                <span class="spec-row__label">Ordering</span>
-                <span>Direct WhatsApp Enquiry</span>
+
+              <div class="variant-group" data-size-group hidden>
+                <span class="variant-group__label">Size</span>
+                <div class="variant-options" data-size-options></div>
               </div>
             </div>
 
@@ -193,7 +200,7 @@
         <div>
           <h3 class="footer-col__title">Catalogue</h3>
           <ul class="footer-links">
-            <li><a href="collections.html">Collections</a></li>
+            <li><a href="collections.html">Categories</a></li>
             <li><a href="category.html">All Designs</a></li>
             <li><a href="about.html">About TEEFOLK</a></li>
           </ul>

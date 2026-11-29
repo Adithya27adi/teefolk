@@ -16,17 +16,30 @@ export function getConfiguredWhatsAppNumber() {
 }
 
 /**
- * Builds the pre-filled WhatsApp enquiry URL for a specific product.
+ * Builds the pre-filled WhatsApp enquiry URL for a specific product and options.
  *
  * @param {{
  *   productName: string,
  *   productId: string,
  *   categoryName: string,
+ *   quality?: string,
+ *   price?: number | null,
+ *   color?: string,
+ *   size?: string,
  *   productUrl?: string
  * }} params
  * @returns {string | null} Returns null if WhatsApp number is not configured yet.
  */
-export function buildWhatsAppEnquiryUrl({ productName, productId, categoryName, productUrl }) {
+export function buildWhatsAppEnquiryUrl({
+  productName,
+  productId,
+  categoryName,
+  quality,
+  price,
+  color,
+  size,
+  productUrl,
+}) {
   const phone = getConfiguredWhatsAppNumber();
   if (!phone) {
     return null;
@@ -39,8 +52,13 @@ export function buildWhatsAppEnquiryUrl({ productName, productId, categoryName, 
     `Product: ${productName}`,
     `Product ID: ${productId}`,
     `Category: ${categoryName}`,
-    `Link: ${resolvedUrl}`,
   ];
+
+  if (quality) messageLines.push(`Quality: ${quality}`);
+  if (typeof price === 'number' && price > 0) messageLines.push(`Price: ₹${price}`);
+  if (color) messageLines.push(`Color: ${color}`);
+  if (size) messageLines.push(`Size: ${size}`);
+  messageLines.push(`Link: ${resolvedUrl}`);
 
   const encodedMessage = encodeURIComponent(messageLines.join('\n'));
   return `https://wa.me/${phone}?text=${encodedMessage}`;

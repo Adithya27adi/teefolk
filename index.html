@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TEEFOLK — Experimental Gothic &amp; Dark Editorial Streetwear</title>
+  <title>TEEFOLK — Art Beyond Ordinary</title>
   <meta name="description"
-    content="Explore TEEFOLK — an Indian experimental gothic and dark editorial streetwear design catalogue. Browse collections and enquire directly on WhatsApp." />
-  <meta property="og:title" content="TEEFOLK — Streetwear Design Catalogue" />
-  <meta property="og:description" content="Experimental gothic and dark editorial streetwear designs from India." />
+    content="TEEFOLK — Art beyond ordinary. More than what you wear, it's what you express. Explore our streetwear design catalogue and enquire on WhatsApp." />
+  <meta property="og:title" content="TEEFOLK — Art Beyond Ordinary" />
+  <meta property="og:description" content="Art beyond ordinary. More than what you wear, it's what you express." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/png" href="./assets/images/favicon.png" />
 
@@ -41,7 +41,7 @@
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a class="nav-link" href="index.html" aria-current="page">Home</a>
-        <a class="nav-link" href="collections.html">Collections</a>
+        <a class="nav-link" href="collections.html">Categories</a>
         <a class="nav-link" href="category.html">All Designs</a>
         <a class="nav-link" href="about.html">About</a>
       </nav>
@@ -86,14 +86,14 @@
     <section class="hero" data-hero aria-label="TEEFOLK Brand Showcase">
       <div class="container">
         <div class="hero__header">
-          <p class="hero__kicker" data-hero-tag>TEEFOLK // Archive 01</p>
-          <h1 class="hero__title" data-hero-heading>Dark Forms.<br />Loud Silence.</h1>
+          <p class="hero__kicker" data-hero-tag>PREMIUM STREETWEAR</p>
+          <h1 class="hero__title" data-hero-heading>TEEFOLK</h1>
           <p class="hero__subtitle" data-hero-desc>
             Art beyond ordinary. More than what you wear — it's what you express.
           </p>
           <div class="hero__actions">
             <a class="btn btn--platinum btn--pill" data-hero-cta href="collections.html">
-              <span data-hero-cta-label>Explore Collections</span>
+              <span data-hero-cta-label>Explore Categories</span>
               <i data-lucide="arrow-right" aria-hidden="true"></i>
             </a>
             <a class="btn btn--glass" href="category.html">All Designs</a>
@@ -155,23 +155,88 @@
             <h2 id="recent-heading" class="heading-section">Recently Added Designs</h2>
           </div>
           <a class="section-header__link" href="category.html">
-            View Full Catalogue <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+            View All Designs <i data-lucide="arrow-up-right" aria-hidden="true"></i>
           </a>
         </div>
         <div class="grid-products" data-recent-designs></div>
       </div>
     </section>
 
-    <!-- Explore All Categories -->
-    <section class="section section--bordered" aria-labelledby="categories-strip-heading">
+    <!-- What Our Customers Love (Top 5 Most Liked) -->
+    <section class="section section--bordered" id="loved-designs" aria-labelledby="loved-heading">
       <div class="container">
         <div class="section-header">
           <div>
-            <p class="eyebrow">Index</p>
-            <h2 id="categories-strip-heading" class="heading-section">Explore All Categories</h2>
+            <p class="eyebrow eyebrow--accent">Community Favourites</p>
+            <h2 id="loved-heading" class="heading-section">What Our Customers Love</h2>
+            <p class="muted" style="margin-top: 0.5rem;">
+              Discover the designs our community loves the most.
+            </p>
           </div>
+          <a class="section-header__link" href="loved.html">
+            View All Loved Products <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
         </div>
-        <div class="filter-pills" data-all-categories></div>
+        <div class="grid-products" data-loved-designs></div>
+      </div>
+    </section>
+
+    <!-- Separate Customer Feedback Section -->
+    <section class="section section--bordered" id="customer-feedback" aria-labelledby="feedback-heading">
+      <div class="container">
+        <div class="feedback-card">
+          <div>
+            <p class="eyebrow eyebrow--accent">Your Voice</p>
+            <h2 id="feedback-heading" class="heading-section" style="margin-top: 0.4rem;">
+              We Want To Hear From You
+            </h2>
+            <p class="muted" style="margin-top: 0.9rem; max-width: 44ch;">
+              Didn't find a design you love? Tell us what you'd like to see next.
+            </p>
+          </div>
+
+          <form class="feedback-form" data-feedback-form novalidate>
+            <div class="feedback-field">
+              <label class="feedback-field__label" for="feedback-text">Design Idea / Message</label>
+              <textarea id="feedback-text" class="feedback-textarea" data-feedback-input
+                placeholder="Describe your idea, or attach an AI-generated / reference image — we will design it for you..."
+                maxlength="1000" required></textarea>
+            </div>
+
+            <div class="feedback-field">
+              <label class="feedback-field__label" for="feedback-whatsapp">WhatsApp Number (Optional)</label>
+              <input id="feedback-whatsapp" class="feedback-input" type="tel" inputmode="tel" maxlength="25"
+                data-feedback-whatsapp
+                placeholder="Your WhatsApp number — we will get back to you once we review the design" />
+            </div>
+
+            <div class="feedback-field">
+              <label class="feedback-field__label" for="feedback-image">Reference / AI-Generated Image
+                (Optional)</label>
+              <label class="feedback-upload" for="feedback-image" data-feedback-upload-label>
+                <i data-lucide="image-plus" aria-hidden="true"></i>
+                <span data-feedback-file-name>Attach an AI-generated or reference image (max 5 MB)</span>
+                <input id="feedback-image" class="sr-only" type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif" data-feedback-file />
+              </label>
+
+              <div class="feedback-preview" data-feedback-preview hidden>
+                <img src="" alt="Selected reference preview" data-feedback-preview-img />
+                <button type="button" class="feedback-preview__remove" data-feedback-remove aria-label="Remove image">
+                  <i data-lucide="x" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="feedback-status" data-feedback-status hidden role="status"></div>
+
+            <div>
+              <button type="submit" class="btn btn--primary" data-feedback-submit>
+                Submit Design Idea
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -213,7 +278,7 @@
         <div>
           <h3 class="footer-col__title">Catalogue</h3>
           <ul class="footer-links">
-            <li><a href="collections.html">Collections</a></li>
+            <li><a href="collections.html">Categories</a></li>
             <li><a href="category.html">All Designs</a></li>
             <li><a href="about.html">About TEEFOLK</a></li>
           </ul>

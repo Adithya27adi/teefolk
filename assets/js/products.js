@@ -11,6 +11,7 @@ import {
   getOptimizedImageUrl,
   getResponsiveSrcSet,
 } from './cloudinary.js';
+import { createLikeButton } from './likes.js';
 
 /**
  * Creates a category card element linking to `category.html?slug=<slug>`.
@@ -109,11 +110,9 @@ export function createProductCard(product) {
   img.decoding = 'async';
   attachImageFallback(img, placeholder);
 
-  const badge = document.createElement('span');
-  badge.className = 'product-card__badge';
-  badge.textContent = product.product_id;
+  const likeBtn = createLikeButton(product, { variant: 'card' });
 
-  media.append(img, badge);
+  media.append(img, likeBtn);
 
   const body = document.createElement('div');
   body.className = 'product-card__body';
@@ -127,6 +126,27 @@ export function createProductCard(product) {
   title.textContent = product.product_name;
 
   body.append(cat, title);
+
+  if (typeof product.minPrice === 'number' && product.minPrice > 0) {
+    const priceRow = document.createElement('p');
+    priceRow.className = 'product-card__price';
+
+    const offerSpan = document.createElement('span');
+    offerSpan.textContent = product.hasMultiplePrices
+      ? `From ₹${product.minPrice}`
+      : `₹${product.minPrice}`;
+    priceRow.appendChild(offerSpan);
+
+    if (typeof product.minActualPrice === 'number' && product.minActualPrice > product.minPrice) {
+      const actualSpan = document.createElement('del');
+      actualSpan.className = 'price-actual';
+      actualSpan.textContent = `₹${product.minActualPrice}`;
+      priceRow.appendChild(actualSpan);
+    }
+
+    body.appendChild(priceRow);
+  }
+
   card.append(media, body);
   return card;
 }
