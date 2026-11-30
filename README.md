@@ -89,24 +89,28 @@ teefolk/
 
 ---
 
-## 4. Adding, Editing & Deactivating Products or Categories
+## 4. Managing Products, Categories & Hero Slides (Custom Admin Panel)
 
-- **Add a product:** Add a new row in `PRODUCTS` with a unique `product_id`, valid `category_id`, Cloudinary URLs, and `active = TRUE`.
-- **Add a category:** Add a new row in `CATEGORIES` with a unique `category_id`, `category_name`, lowercase `slug`, cover `image_url`, and `active = TRUE`. No code changes are required.
-- **Deactivate a design or collection:** Change `active` from `TRUE` to `FALSE` (do not delete the row if you want to keep the ID reserved). Inactive items and products belonging to inactive categories are automatically hidden.
-- **Immediate refresh:** The site caches catalogue data for 5 minutes in `localStorage`. To see edits immediately, append `?refresh=1` to any page URL (e.g. `index.html?refresh=1`).
+The live catalogue is powered by **Supabase** (`categories`, `products`, `hero_slides`, `site_offers`) and managed through the dedicated Admin Panel at **`admin.html`**.
+
+- **Add / Edit / Delete products:** Open `admin.html`, sign in with your authorized Supabase admin account, and use the **Products** tab (supports multiple Cloudinary images, quality/offer pricing tiers, colors, sizes, stock status, and active toggles).
+- **Manage categories:** Use the **Categories** tab to create, edit, or activate/deactivate collections. Active categories appear automatically in the storefront navigation and filters.
+- **Deactivate items:** Toggle **Active** off instead of deleting if you want to preserve product IDs and existing customer likes.
+- **Immediate refresh:** Storefront pages cache the Supabase catalogue for 2 minutes in `localStorage`. Saving changes in `admin.html` invalidates the local cache; visitors can also append `?refresh=1` to any URL.
 
 ---
 
-## 4b. Setting Up Supabase (Likes & Customer Feedback)
+## 4b. Setting Up Supabase & Admin Authentication
 
-1. Create a free project at **https://supabase.com**.
-2. Open **SQL Editor → New Query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and click **Run**.
-   - This creates `product_likes` (with a unique `(product_id, visitor_id)` constraint), `customer_feedback`, Row Level Security (RLS) policies, and the `get_like_summary` / `toggle_product_like` RPC functions.
-3. Go to **Project Settings → API** and copy:
-   - **Project URL** (`https://xxxx.supabase.co`)
-   - **`anon` / public publishable key** *(NEVER copy the `service_role` secret key!)*
-4. Paste both into `supabase.url` and `supabase.anonKey` in [`assets/js/config.js`](assets/js/config.js).
+1. Open **Supabase → SQL Editor → New Query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and click **Run**.
+   - This creates `admin_users`, `categories`, `products`, `hero_slides`, `site_offers`, `product_likes`, `customer_feedback`, RLS policies (`is_admin()`), `get_like_summary` / `toggle_product_like` RPCs, and explicit `GRANT` permissions.
+2. Create an administrator user in **Supabase → Authentication → Users → Add user** (Email + Password), copy their **User UID**, and run in SQL Editor:
+   ```sql
+   INSERT INTO public.admin_users (user_id, email)
+   VALUES ('<PASTE_USER_UID_HERE>', 'admin@teefolk.in');
+   ```
+3. Verify `supabase.url` and `supabase.anonKey` (publishable key only — never `service_role`) in [`assets/js/config.js`](assets/js/config.js).
+4. For direct image uploads in `admin.html`, create an **Unsigned Upload Preset** in **Cloudinary → Settings → Upload → Upload presets** (restricted to images/folder `teefolk`) and set `cloudinaryUpload.cloudName` and `cloudinaryUpload.uploadPreset` in [`assets/js/config.js`](assets/js/config.js).
 
 ---
 

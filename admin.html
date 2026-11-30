@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>TEEFOLK — Admin Panel</title>
+  <link rel="icon" type="image/png" href="./assets/images/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Saira+Stencil+One&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/style.css?v=2" />
+  <link rel="stylesheet" href="./assets/css/components.css?v=2" />
+  <link rel="stylesheet" href="./assets/css/admin.css?v=1" />
+</head>
+<body class="admin-body">
+
+  <!-- Auth Screen -->
+  <section id="adminAuthScreen" class="admin-auth">
+    <div class="admin-auth__card">
+      <div class="admin-auth__logo">TEEFOLK</div>
+      <p class="admin-auth__sub">Sign in with an authorized administrator account to manage products, categories, and storefront settings.</p>
+      <form id="adminLoginForm" class="admin-auth__form">
+        <div class="admin-field">
+          <label class="admin-field__label" for="loginEmail">Admin Email</label>
+          <input id="loginEmail" class="admin-input" type="email" autocomplete="email" required placeholder="admin@teefolk.in" />
+        </div>
+        <div class="admin-field">
+          <label class="admin-field__label" for="loginPassword">Password</label>
+          <input id="loginPassword" class="admin-input" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        </div>
+        <button id="loginSubmitBtn" type="submit" class="btn btn--primary" style="width:100%;">Sign In to Admin</button>
+        <p id="loginError" class="admin-auth__error" hidden></p>
+      </form>
+      <div style="margin-top:20px; text-align:center;">
+        <a href="index.html" class="btn btn--ghost btn--sm">← Back to Storefront</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authenticated Admin Shell -->
+  <div id="adminShell" class="admin-shell" hidden>
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar__brand">
+        <span class="admin-sidebar__logo">TEEFOLK</span>
+        <span class="admin-sidebar__tag">ADMIN</span>
+      </div>
+      <nav class="admin-nav" aria-label="Admin sections">
+        <button type="button" class="admin-nav__btn is-active" data-tab="dashboard">Dashboard</button>
+        <button type="button" class="admin-nav__btn" data-tab="products">Products</button>
+        <button type="button" class="admin-nav__btn" data-tab="categories">Categories</button>
+        <button type="button" class="admin-nav__btn" data-tab="hero">Hero &amp; Offer</button>
+        <button type="button" class="admin-nav__btn" data-tab="feedback">Feedback</button>
+      </nav>
+      <div class="admin-sidebar__footer">
+        <div id="adminUserEmail" class="admin-user-email"></div>
+        <a href="index.html" target="_blank" rel="noopener" class="btn btn--ghost btn--sm" style="width:100%; margin-bottom:8px;">View Storefront ↗</a>
+        <button id="adminSignOutBtn" type="button" class="btn btn--ghost btn--sm" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 id="adminViewTitle" class="admin-topbar__title">Dashboard</h1>
+          <p id="adminViewSub" class="admin-topbar__sub">Overview of your live TEEFOLK catalogue.</p>
+        </div>
+        <div class="admin-topbar__actions">
+          <button id="adminRefreshBtn" type="button" class="btn btn--ghost btn--sm">Refresh Data</button>
+          <button id="adminPrimaryActionBtn" type="button" class="btn btn--primary btn--sm">+ Add Product</button>
+        </div>
+      </header>
+
+      <!-- Tab: Dashboard -->
+      <section id="tab-dashboard" class="admin-tab-panel">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-card__label">Total Products</span>
+            <strong id="kpiTotalProducts" class="kpi-card__value">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Active Products</span>
+            <strong id="kpiActiveProducts" class="kpi-card__value">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Inactive Products</span>
+            <strong id="kpiInactiveProducts" class="kpi-card__value">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Total Categories</span>
+            <strong id="kpiTotalCategories" class="kpi-card__value">—</strong>
+          </div>
+        </div>
+
+        <div class="dashboard-panels">
+          <div class="admin-panel">
+            <h2 class="admin-panel__title">Most-Liked Products</h2>
+            <div id="dashMostLiked" class="mini-list"></div>
+          </div>
+          <div class="admin-panel">
+            <h2 class="admin-panel__title">Recently Added Products</h2>
+            <div id="dashRecentProducts" class="mini-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Products -->
+      <section id="tab-products" class="admin-tab-panel" hidden>
+        <div class="admin-toolbar">
+          <div class="admin-toolbar__filters">
+            <input id="productSearchInput" class="admin-input" type="search" placeholder="Search by name, ID, or description..." />
+            <select id="productCategoryFilter" class="admin-select">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="productStatusFilter" class="admin-select">
+              <option value="all">All Statuses</option>
+              <option value="active">Active Only</option>
+              <option value="inactive">Inactive Only</option>
+            </select>
+          </div>
+          <span id="productCountMeta" class="admin-topbar__sub"></span>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Pricing</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Likes</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Categories -->
+      <section id="tab-categories" class="admin-tab-panel" hidden>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Slug</th>
+                <th>Order</th>
+                <th>Products</th>
+                <th>Status</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="categoriesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab: Hero & Offer -->
+      <section id="tab-hero" class="admin-tab-panel" hidden>
+        <div class="admin-panel" style="margin-bottom:24px;">
+          <h2 class="admin-panel__title">Storefront Announcement Offer</h2>
+          <form id="offerForm" class="admin-form-grid">
+            <div class="admin-form-grid admin-form-grid--2">
+              <div class="admin-field">
+                <label class="admin-field__label" for="offerTitle">Offer Title</label>
+                <input id="offerTitle" class="admin-input" type="text" placeholder="e.g. Launching Offer" />
+              </div>
+              <div class="admin-field">
+                <label class="admin-field__label" for="offerMessage">Offer Message</label>
+                <input id="offerMessage" class="admin-input" type="text" required placeholder="Announcement message..." />
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <label class="admin-checkbox-row">
+                <input id="offerActive" class="admin-checkbox" type="checkbox" checked />
+                <span>Show offer banner on storefront</span>
+              </label>
+              <button type="submit" class="btn btn--primary btn--sm">Save Offer</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-panel">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+            <h2 class="admin-panel__title" style="margin:0;">Hero Carousel Slides</h2>
+            <button id="addHeroSlideBtn" type="button" class="btn btn--ghost btn--sm">+ Add Hero Slide</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Slide</th>
+                  <th>Subtitle</th>
+                  <th>Order</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="heroSlidesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Feedback -->
+      <section id="tab-feedback" class="admin-tab-panel" hidden>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Message</th>
+                <th>Reference</th>
+                <th>Submitted</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="feedbackTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="productModal" class="admin-modal" hidden>
+    <div class="admin-modal__dialog">
+      <div class="admin-modal__head">
+        <h2 id="productModalTitle" style="margin:0; font-family:var(--font-serif); font-size:1.5rem;">Add Product</h2>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-modal="productModal">Close</button>
+      </div>
+      <form id="productForm" class="admin-form-grid">
+        <input id="prodEditingId" type="hidden" />
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="prodId">Product ID (slug)</label>
+            <input id="prodId" class="admin-input" type="text" required placeholder="e.g. tf-shadow-tee" />
+          </div>
+          <div class="admin-field">
+            <label class="admin-field__label" for="prodName">Product Name</label>
+            <input id="prodName" class="admin-input" type="text" required placeholder="e.g. Shadow Oversized Tee" />
+          </div>
+        </div>
+
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="prodCategory">Category</label>
+            <select id="prodCategory" class="admin-select" required></select>
+          </div>
+          <div class="admin-field" style="justify-content:flex-end; gap:10px; padding-top:18px;">
+            <label class="admin-checkbox-row">
+              <input id="prodActive" class="admin-checkbox" type="checkbox" checked />
+              <span>Active (visible on website)</span>
+            </label>
+            <label class="admin-checkbox-row">
+              <input id="prodInStock" class="admin-checkbox" type="checkbox" checked />
+              <span>In Stock</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-field__label" for="prodDescription">Description</label>
+          <textarea id="prodDescription" class="admin-textarea" rows="3" placeholder="Fabric weight, fit, print details..."></textarea>
+        </div>
+
+        <div class="admin-field">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <label class="admin-field__label" style="margin:0;">Quality &amp; Pricing Tiers</label>
+            <button id="addQualityRowBtn" type="button" class="btn btn--ghost btn--sm">+ Add Quality Tier</button>
+          </div>
+          <div id="qualityRowsContainer" class="quality-rows"></div>
+        </div>
+
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="prodColors">Colors (comma separated)</label>
+            <input id="prodColors" class="admin-input" type="text" placeholder="Black, Off White, Sage" />
+          </div>
+          <div class="admin-field">
+            <label class="admin-field__label" for="prodSizes">Sizes (comma separated)</label>
+            <input id="prodSizes" class="admin-input" type="text" placeholder="S, M, L, XL, XXL" />
+          </div>
+        </div>
+
+        <div class="admin-field">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <label class="admin-field__label" style="margin:0;">Product Images (Cloudinary Upload or URL)</label>
+            <button id="addImageSlotBtn" type="button" class="btn btn--ghost btn--sm">+ Add Image Slot</button>
+          </div>
+          <div id="imageSlotsContainer" class="image-slots"></div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:8px;">
+          <button type="button" class="btn btn--ghost" data-close-modal="productModal">Cancel</button>
+          <button id="saveProductBtn" type="submit" class="btn btn--primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div id="categoryModal" class="admin-modal" hidden>
+    <div class="admin-modal__dialog">
+      <div class="admin-modal__head">
+        <h2 id="categoryModalTitle" style="margin:0; font-family:var(--font-serif); font-size:1.5rem;">Add Category</h2>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-modal="categoryModal">Close</button>
+      </div>
+      <form id="categoryForm" class="admin-form-grid">
+        <input id="catEditingId" type="hidden" />
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="catId">Category ID (slug)</label>
+            <input id="catId" class="admin-input" type="text" required placeholder="e.g. anime" />
+          </div>
+          <div class="admin-field">
+            <label class="admin-field__label" for="catName">Category Name</label>
+            <input id="catName" class="admin-input" type="text" required placeholder="e.g. Anime Drops" />
+          </div>
+        </div>
+        <div class="admin-field">
+          <label class="admin-field__label" for="catSlug">Slug (URL identifier)</label>
+          <input id="catSlug" class="admin-input" type="text" required placeholder="e.g. anime" />
+        </div>
+        <div class="admin-field">
+          <label class="admin-field__label" for="catDescription">Description</label>
+          <textarea id="catDescription" class="admin-textarea" rows="2"></textarea>
+        </div>
+        <div class="admin-field">
+          <label class="admin-field__label" for="catCoverImage">Cover Image URL or Upload</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="catCoverImage" class="admin-input" type="url" placeholder="https://res.cloudinary.com/..." />
+            <label class="btn btn--ghost btn--sm" style="cursor:pointer; white-space:nowrap;">
+              Upload
+              <input id="catCoverUploadInput" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+          <img id="catCoverPreview" class="image-slot__preview" alt="Category cover preview" style="margin-top:8px; max-height:140px; display:none;" />
+        </div>
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="catDisplayOrder">Display Order</label>
+            <input id="catDisplayOrder" class="admin-input" type="number" step="1" value="10" />
+          </div>
+          <div class="admin-field" style="justify-content:flex-end; padding-top:18px;">
+            <label class="admin-checkbox-row">
+              <input id="catActive" class="admin-checkbox" type="checkbox" checked />
+              <span>Active (visible on website)</span>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:8px;">
+          <button type="button" class="btn btn--ghost" data-close-modal="categoryModal">Cancel</button>
+          <button id="saveCategoryBtn" type="submit" class="btn btn--primary">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hero Slide Modal -->
+  <div id="heroModal" class="admin-modal" hidden>
+    <div class="admin-modal__dialog">
+      <div class="admin-modal__head">
+        <h2 id="heroModalTitle" style="margin:0; font-family:var(--font-serif); font-size:1.5rem;">Add Hero Slide</h2>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-modal="heroModal">Close</button>
+      </div>
+      <form id="heroForm" class="admin-form-grid">
+        <input id="heroEditingId" type="hidden" />
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="heroHeading">Heading</label>
+            <input id="heroHeading" class="admin-input" type="text" required placeholder="e.g. Heavyweight Drops" />
+          </div>
+          <div class="admin-field">
+            <label class="admin-field__label" for="heroTag">Tag</label>
+            <input id="heroTag" class="admin-input" type="text" placeholder="e.g. DROP 01" />
+          </div>
+        </div>
+        <div class="admin-field">
+          <label class="admin-field__label" for="heroDescription">Description</label>
+          <input id="heroDescription" class="admin-input" type="text" placeholder="240 GSM Combed Cotton" />
+        </div>
+        <div class="admin-field">
+          <label class="admin-field__label" for="heroImageUrl">Image URL or Upload</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="heroImageUrl" class="admin-input" type="url" required placeholder="https://res.cloudinary.com/..." />
+            <label class="btn btn--ghost btn--sm" style="cursor:pointer; white-space:nowrap;">
+              Upload
+              <input id="heroUploadInput" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+        </div>
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="heroButtonText">Button Text</label>
+            <input id="heroButtonText" class="admin-input" type="text" placeholder="Shop Drop" />
+          </div>
+          <div class="admin-field">
+            <label class="admin-field__label" for="heroButtonLink">Button Link</label>
+            <input id="heroButtonLink" class="admin-input" type="text" placeholder="collections.html" />
+          </div>
+        </div>
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="heroDisplayOrder">Display Order</label>
+            <input id="heroDisplayOrder" class="admin-input" type="number" step="1" value="1" />
+          </div>
+          <div class="admin-field" style="justify-content:flex-end; padding-top:18px;">
+            <label class="admin-checkbox-row">
+              <input id="heroActive" class="admin-checkbox" type="checkbox" checked />
+              <span>Active</span>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:8px;">
+          <button type="button" class="btn btn--ghost" data-close-modal="heroModal">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save Slide</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminToast" class="admin-toast" hidden></div>
+
+  <script type="module" src="assets/js/admin.js?v=1"></script>
+</body>
+</html>

@@ -921,7 +921,7 @@
 
 .gallery__thumbs {
   display: grid;
-  grid-template-columns: repeat(2, 76px);
+  grid-template-columns: repeat(auto-fill, 76px);
   gap: 0.75rem;
 }
 

@@ -36,7 +36,7 @@ export const TEEFOLK_CONFIG = {
   },
 
   /**
-   * Supabase Configuration (Customer Likes & Feedback)
+   * Supabase Configuration (Catalogue, Likes, Feedback & Admin Auth)
    * -------------------------------------------------------------------------
    * Paste your Supabase Project URL and Public `anon` / publishable key here.
    * NEVER paste your `service_role` secret key in frontend JavaScript.
@@ -45,6 +45,22 @@ export const TEEFOLK_CONFIG = {
     url: 'https://upfotglabhpvxgoxxnlo.supabase.co',
     anonKey: 'sb_publishable_kYEEQlpIyiNVhtUzb-V5Fg_1p7PA2bV',
     visitorStorageKey: 'teefolk_visitor_id',
+    requestTimeoutMs: 8000,
+  },
+
+  /**
+   * Cloudinary Upload Configuration (Used by Admin Panel Only)
+   * -------------------------------------------------------------------------
+   * Create an UNSIGNED upload preset in Cloudinary Settings -> Upload:
+   * - Restrict allowed formats to jpg, png, webp
+   * - Restrict max file size (e.g. 10 MB)
+   * - Set folder to 'teefolk'
+   * NEVER place your Cloudinary API Secret in frontend JavaScript.
+   */
+  cloudinaryUpload: {
+    cloudName: 'dwqq1jtzm',
+    uploadPreset: 'teefolk_unsigned',
+    folder: 'teefolk',
   },
 
   /**
@@ -77,8 +93,8 @@ export const TEEFOLK_CONFIG = {
    * Append `?refresh=1` to any page URL to bypass cache immediately.
    */
   cache: {
-    storageKey: 'teefolk_catalogue_cache_v5',
-    ttlMs: 5 * 60 * 1000, // 5 minutes
+    storageKey: 'teefolk_supabase_catalogue_v1',
+    ttlMs: 2 * 60 * 1000, // 2 minutes
   },
 
   /**

@@ -219,8 +219,10 @@ function initHeroCarousel(heroSlides) {
     });
 
     if (dotsEl) {
-      dotsEl.querySelectorAll('.hero__dot').forEach((dot, idx) => {
-        const active = idx === currentIdx;
+      const dots = dotsEl.querySelectorAll('.hero__dot');
+      const activeDotIdx = dots.length > 0 ? currentIdx % dots.length : 0;
+      dots.forEach((dot, idx) => {
+        const active = idx === activeDotIdx;
         dot.classList.toggle('is-active', active);
         dot.setAttribute('aria-selected', String(active));
       });
@@ -278,7 +280,7 @@ function initHeroCarousel(heroSlides) {
 
   const startAuto = () => {
     if (slides.length <= 1 || autoTimer) return;
-    autoTimer = setInterval(() => applySlide(currentIdx + 1), 3800);
+    autoTimer = setInterval(() => applySlide(currentIdx + 1), 3000);
   };
   const stopAuto = () => {
     if (autoTimer) {
@@ -298,7 +300,8 @@ function initHeroCarousel(heroSlides) {
 
     if (dotsEl) {
       dotsEl.replaceChildren();
-      slides.forEach((_, idx) => {
+      const dotCount = Math.min(slides.length, 3);
+      for (let idx = 0; idx < dotCount; idx += 1) {
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.className = `hero__dot${idx === 0 ? ' is-active' : ''}`;
@@ -310,7 +313,7 @@ function initHeroCarousel(heroSlides) {
           restartAuto();
         });
         dotsEl.appendChild(dot);
-      });
+      }
     }
 
     prevBtn?.addEventListener('click', () => {
@@ -466,7 +469,7 @@ async function initHomePage() {
 
   if (featuredContainer) {
     featuredContainer.replaceChildren();
-    const featured = categories.slice(0, 3);
+    const featured = categories;
     if (featured.length === 0) {
       renderStateBox(featuredContainer, {
         title: 'No Collections Yet',
@@ -746,12 +749,42 @@ async function initProductPage() {
     breadcrumbName.textContent = product.product_id;
   }
 
-  // Hydrate Gallery
+  // Hydrate Gallery (supports 2+ images from image_1, image_2, and extra_images)
   const mainImg = document.querySelector('[data-gallery-main]');
-  const thumbBtns = document.querySelectorAll('[data-gallery-thumb]');
+  const thumbsWrap = document.querySelector('.gallery__thumbs');
   const placeholder = TEEFOLK_CONFIG.images.productPlaceholder;
 
-  const images = [product.image_1 || placeholder, product.image_2 || product.image_1 || placeholder];
+  const rawImages = [
+    product.image_1,
+    product.image_2,
+    ...(Array.isArray(product.extra_images) ? product.extra_images : []),
+  ].filter(Boolean);
+  const images = [...new Set(rawImages)];
+  if (images.length === 0) images.push(placeholder);
+  if (images.length === 1) images.push(images[0]);
+
+  if (thumbsWrap) {
+    thumbsWrap.replaceChildren();
+    images.forEach((raw, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `gallery__thumb${idx === 0 ? ' is-active' : ''}`;
+      btn.dataset.galleryThumb = String(idx);
+      btn.setAttribute('aria-label', `View image ${idx + 1}`);
+      btn.setAttribute('aria-pressed', String(idx === 0));
+
+      const tImg = document.createElement('img');
+      tImg.src = getOptimizedImageUrl(raw, TEEFOLK_CONFIG.images.thumbWidth, placeholder);
+      tImg.alt = `${product.product_name} thumbnail ${idx + 1}`;
+      tImg.width = 240;
+      tImg.height = 300;
+      attachImageFallback(tImg, placeholder);
+
+      btn.appendChild(tImg);
+      btn.addEventListener('click', () => setActiveImage(idx));
+      thumbsWrap.appendChild(btn);
+    });
+  }
 
   const setActiveImage = (index) => {
     const chosenRaw = images[index] || placeholder;
@@ -772,23 +805,14 @@ async function initProductPage() {
       };
     }
 
-    thumbBtns.forEach((btn, idx) => {
-      const isActive = idx === index;
-      btn.classList.toggle('is-active', isActive);
-      btn.setAttribute('aria-pressed', String(isActive));
-    });
-  };
-
-  thumbBtns.forEach((btn, idx) => {
-    const thumbImg = btn.querySelector('img');
-    const raw = images[idx] || placeholder;
-    if (thumbImg) {
-      thumbImg.src = getOptimizedImageUrl(raw, TEEFOLK_CONFIG.images.thumbWidth, placeholder);
-      thumbImg.alt = `${product.product_name} thumbnail ${idx + 1}`;
-      attachImageFallback(thumbImg, placeholder);
+    if (thumbsWrap) {
+      thumbsWrap.querySelectorAll('.gallery__thumb').forEach((btn, idx) => {
+        const isActive = idx === index;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
     }
-    btn.addEventListener('click', () => setActiveImage(idx));
-  });
+  };
 
   setActiveImage(0);
 

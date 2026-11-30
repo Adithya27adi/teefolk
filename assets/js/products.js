@@ -114,6 +114,13 @@ export function createProductCard(product) {
 
   media.append(img, likeBtn);
 
+  if (product.in_stock === false) {
+    const stockBadge = document.createElement('span');
+    stockBadge.className = 'product-card__badge';
+    stockBadge.textContent = 'Out of Stock';
+    media.appendChild(stockBadge);
+  }
+
   const body = document.createElement('div');
   body.className = 'product-card__body';
 
