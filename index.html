@@ -41,11 +41,77 @@
   <link rel="stylesheet" href="./assets/css/responsive.css?v=2" />
 
   <!-- Icons & App -->
+  <link rel="preload" as="image" href="./assets/images/logo.png" />
+  <style>
+    .tf-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #060606;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.4rem;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+    }
+    .tf-preloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .tf-preloader__logo {
+      width: clamp(148px, 30vw, 230px);
+      height: auto;
+      mix-blend-mode: lighten;
+      animation: tfLogoPulse 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .tf-preloader__track {
+      width: 140px;
+      height: 2px;
+      background: rgba(242, 239, 234, 0.14);
+      overflow: hidden;
+    }
+    .tf-preloader__bar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #b81d24, #d4af37);
+      transform-origin: left center;
+      animation: tfLoadBar 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes tfLogoPulse {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes tfLoadBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tf-preloader__logo, .tf-preloader__bar { animation: none; }
+    }
+  </style>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
   <script type="module" src="./assets/js/app.js?v=2"></script>
 </head>
 
 <body data-page="home">
+  <div id="tfPreloader" class="tf-preloader" aria-hidden="true">
+    <img class="tf-preloader__logo" src="./assets/images/logo.png" alt="TEEFOLK" width="821" height="454" />
+    <div class="tf-preloader__track"><div class="tf-preloader__bar"></div></div>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById('tfPreloader');
+      if (!el) return;
+      setTimeout(function () {
+        el.classList.add('is-done');
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 420);
+      }, 1200);
+    })();
+  </script>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
