@@ -174,11 +174,17 @@ function initHeroCarousel(heroSlides) {
       TEEFOLK_CONFIG.images.heroWidth,
       TEEFOLK_CONFIG.images.heroImage
     );
+    const heroSrcSet = getResponsiveSrcSet(slide.image_url, [480, 720, 960]);
+    if (heroSrcSet) {
+      img.srcset = heroSrcSet;
+      img.sizes = '(max-width: 768px) 75vw, 420px';
+    }
     img.alt = slide.heading || `TEEFOLK Showcase ${idx + 1}`;
     img.width = 1000;
     img.height = 1200;
-    img.loading = idx < 3 ? 'eager' : 'lazy';
-    img.decoding = idx === 0 ? 'sync' : 'async';
+    const isInitialVisible = idx === 0 || idx === 1 || idx === slides.length - 1;
+    img.loading = isInitialVisible ? 'eager' : 'lazy';
+    img.decoding = 'async';
     if (idx === 0) img.setAttribute('fetchpriority', 'high');
     attachImageFallback(img, TEEFOLK_CONFIG.images.heroImage);
 

@@ -49,9 +49,8 @@ export function getOptimizedImageUrl(rawUrl, width, fallbackUrl = TEEFOLK_CONFIG
     return trimmed;
   }
 
-  let quality = 'q_auto';
-  if (width <= 640) quality = 'q_auto:eco';
-  else if (width >= 1200) quality = 'q_auto:best';
+  let quality = 'q_auto:good';
+  if (width <= 640) quality = 'q_auto';
 
   const transforms = `f_auto,${quality},w_${width},c_limit`;
   return `${prefix}${CLOUDINARY_UPLOAD_SEGMENT}${transforms}/${suffix}`;

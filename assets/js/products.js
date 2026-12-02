@@ -142,13 +142,6 @@ export function createProductCard(product) {
     const priceCol = document.createElement('div');
     priceCol.className = 'product-card__price-col';
 
-    if (product.hasMultiplePrices) {
-      const fromLabel = document.createElement('span');
-      fromLabel.className = 'product-card__from';
-      fromLabel.textContent = 'From';
-      priceCol.appendChild(fromLabel);
-    }
-
     const priceRow = document.createElement('p');
     priceRow.className = 'product-card__price';
 

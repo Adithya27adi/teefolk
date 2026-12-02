@@ -106,9 +106,9 @@ export const TEEFOLK_CONFIG = {
   images: {
     cardWidth: 480,
     categoryWidth: 640,
-    detailWidth: 1000,
+    detailWidth: 960,
     thumbWidth: 200,
-    heroWidth: 1600,
+    heroWidth: 800,
     productPlaceholder: './assets/images/placeholders/product-placeholder.svg',
     categoryPlaceholder: './assets/images/placeholders/category-placeholder.svg',
     heroImage: './assets/images/placeholders/hero-editorial.svg',
