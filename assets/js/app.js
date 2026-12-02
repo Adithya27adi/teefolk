@@ -151,7 +151,7 @@ function initHeroCarousel(heroSlides) {
     heading: slides[0]?.heading || '',
     headingHtml: headingEl?.innerHTML || '',
     desc: slides[0]?.description || descEl?.textContent || '',
-    ctaLabel: slides[0]?.button_text || ctaLabelEl?.textContent || 'Explore Categories',
+    ctaLabel: slides[0]?.button_text || ctaLabelEl?.textContent || 'Explore Designs',
     ctaLink: ctaEl?.getAttribute('href') || 'collections.html',
   };
 
