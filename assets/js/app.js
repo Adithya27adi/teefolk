@@ -208,7 +208,9 @@ function initHeroCarousel(heroSlides) {
 
   const isSafeLink = (url) => {
     if (!url) return false;
-    return /^(https?:\/\/|[a-z0-9_.-]+\.html(\?.*)?$)/i.test(url.trim());
+    const cleaned = url.trim();
+    if (/^(javascript|data|vbscript):/i.test(cleaned)) return false;
+    return /^(https?:\/\/|(\.?\/)?[a-z0-9_.-]+\.html([?#].*)?$|^#[a-z0-9_-]+$)/i.test(cleaned);
   };
 
   const applySlide = (index) => {
@@ -280,7 +282,8 @@ function initHeroCarousel(heroSlides) {
     if (descEl) descEl.textContent = slide.description || defaults.desc;
     if (ctaLabelEl) ctaLabelEl.textContent = slide.button_text || defaults.ctaLabel;
     if (ctaEl) {
-      ctaEl.href = isSafeLink(slide.button_link) ? slide.button_link : defaults.ctaLink;
+      const targetHref = isSafeLink(slide.button_link) ? slide.button_link.trim() : defaults.ctaLink;
+      ctaEl.setAttribute('href', targetHref);
     }
   };
 
