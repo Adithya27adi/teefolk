@@ -182,8 +182,7 @@ function initHeroCarousel(heroSlides) {
     img.alt = slide.heading || `TEEFOLK Showcase ${idx + 1}`;
     img.width = 1000;
     img.height = 1200;
-    const isInitialVisible = idx === 0 || idx === 1 || idx === slides.length - 1;
-    img.loading = isInitialVisible ? 'eager' : 'lazy';
+    img.loading = 'eager';
     img.decoding = 'async';
     if (idx === 0) img.setAttribute('fetchpriority', 'high');
     attachImageFallback(img, TEEFOLK_CONFIG.images.heroImage);

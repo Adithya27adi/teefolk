@@ -44,7 +44,7 @@ export function createCategoryCard(category, productCount) {
   img.alt = `${category.category_name} streetwear collection`;
   img.width = 800;
   img.height = 600;
-  img.loading = 'lazy';
+  img.loading = 'eager';
   img.decoding = 'async';
   attachImageFallback(img, placeholder);
 
@@ -106,7 +106,7 @@ export function createProductCard(product) {
   img.alt = `${product.product_name} — ${product.category_name} design by TEEFOLK`;
   img.width = 640;
   img.height = 800;
-  img.loading = 'lazy';
+  img.loading = 'eager';
   img.decoding = 'async';
   attachImageFallback(img, placeholder);
 
