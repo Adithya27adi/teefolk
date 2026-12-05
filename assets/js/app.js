@@ -880,6 +880,7 @@ async function initProductPage() {
     quality: defaultQuality?.label || '',
     price: defaultQuality?.price ?? product.minPrice ?? null,
     actualPrice: defaultQuality?.actualPrice ?? product.minActualPrice ?? null,
+    appliedCouponCode: '',
     appliedCoupon: null,
     color: product.colors?.[0] || '',
     size: product.sizes?.[0] || '',
@@ -890,6 +891,29 @@ async function initProductPage() {
   const couponApplyBtn = document.querySelector('[data-coupon-apply]');
   const couponRemoveBtn = document.querySelector('[data-coupon-remove]');
   const couponMsgEl = document.querySelector('[data-coupon-msg]');
+
+  const resolveCouponForCurrentQuality = (code) => {
+    const clean = String(code || '').trim().toUpperCase();
+    if (!clean) return { status: 'empty', match: null, allowedQualities: [] };
+    const codeMatches = coupons.filter((c) => c.code === clean);
+    if (!codeMatches.length) return { status: 'invalid', match: null, allowedQualities: [] };
+
+    const selectedQuality = String(selection.quality || '').trim().toLowerCase();
+    const exactMatch = codeMatches.find(
+      (c) => c.target_quality && c.target_quality !== 'ALL' && c.target_quality.toLowerCase() === selectedQuality
+    );
+    const allMatch = codeMatches.find((c) => !c.target_quality || c.target_quality === 'ALL');
+    const match = exactMatch || allMatch || null;
+
+    if (!match) {
+      return {
+        status: 'wrong_quality',
+        match: null,
+        allowedQualities: codeMatches.map((c) => c.target_quality).filter(Boolean),
+      };
+    }
+    return { status: 'valid', match, allowedQualities: [] };
+  };
 
   const getEffectivePrices = () => {
     const basePrice = selection.price;
@@ -910,6 +934,30 @@ async function initProductPage() {
   };
 
   const updatePriceAndWhatsApp = () => {
+    if (selection.appliedCouponCode) {
+      const check = resolveCouponForCurrentQuality(selection.appliedCouponCode);
+      if (check.status === 'valid') {
+        selection.appliedCoupon = check.match;
+        const { finalPrice } = getEffectivePrices();
+        const saved = typeof selection.price === 'number' ? Math.max(0, selection.price - finalPrice) : 0;
+        if (couponMsgEl) {
+          couponMsgEl.textContent =
+            saved > 0
+              ? `${check.match.code} applied — ₹${saved} off (Final: ₹${finalPrice})`
+              : `${check.match.code} applied (Final: ₹${finalPrice})`;
+          couponMsgEl.classList.remove('is-error');
+          couponMsgEl.hidden = false;
+        }
+      } else {
+        selection.appliedCoupon = null;
+        if (couponMsgEl && check.status === 'wrong_quality') {
+          couponMsgEl.textContent = `${selection.appliedCouponCode} is only valid for ${check.allowedQualities.join(' / ')}.`;
+          couponMsgEl.classList.add('is-error');
+          couponMsgEl.hidden = false;
+        }
+      }
+    }
+
     const { finalPrice, strikePrice } = getEffectivePrices();
 
     if (couponBoxEl) {
@@ -1108,10 +1156,14 @@ async function initProductPage() {
       return;
     }
 
-    const match = coupons.find((c) => c.code === rawCode);
-    if (!match) {
+    const check = resolveCouponForCurrentQuality(rawCode);
+    if (check.status !== 'valid') {
+      selection.appliedCouponCode = '';
       selection.appliedCoupon = null;
-      couponMsgEl.textContent = `Coupon "${rawCode}" is invalid or expired.`;
+      couponMsgEl.textContent =
+        check.status === 'wrong_quality'
+          ? `Coupon "${rawCode}" is only valid for ${check.allowedQualities.join(' / ')}.`
+          : `Coupon "${rawCode}" is invalid or expired.`;
       couponMsgEl.classList.add('is-error');
       couponMsgEl.hidden = false;
       if (couponRemoveBtn) couponRemoveBtn.hidden = true;
@@ -1119,16 +1171,9 @@ async function initProductPage() {
       return;
     }
 
-    selection.appliedCoupon = match;
-    const { finalPrice } = getEffectivePrices();
-    const saved = typeof selection.price === 'number' ? Math.max(0, selection.price - finalPrice) : 0;
-    couponMsgEl.textContent =
-      saved > 0
-        ? `${match.code} applied — ₹${saved} off (Final: ₹${finalPrice})`
-        : `${match.code} applied (Final: ₹${finalPrice})`;
-    couponMsgEl.classList.remove('is-error');
-    couponMsgEl.hidden = false;
-    couponInputEl.value = match.code;
+    selection.appliedCouponCode = check.match.code;
+    selection.appliedCoupon = check.match;
+    couponInputEl.value = check.match.code;
     if (couponApplyBtn) couponApplyBtn.hidden = true;
     if (couponRemoveBtn) couponRemoveBtn.hidden = false;
     updatePriceAndWhatsApp();
@@ -1142,6 +1187,7 @@ async function initProductPage() {
     }
   });
   couponRemoveBtn?.addEventListener('click', () => {
+    selection.appliedCouponCode = '';
     selection.appliedCoupon = null;
     if (couponInputEl) couponInputEl.value = '';
     if (couponMsgEl) couponMsgEl.hidden = true;

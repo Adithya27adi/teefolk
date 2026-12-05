@@ -372,13 +372,14 @@ function renderCouponsTable() {
   if (!tbody) return;
   if (!state.coupons.length) {
     tbody.innerHTML =
-      '<tr><td colspan="4" style="text-align:center; padding:28px; color:var(--text-muted);">No coupons created yet.</td></tr>';
+      '<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--text-muted);">No coupons created yet.</td></tr>';
     return;
   }
 
   tbody.innerHTML = state.coupons
     .map((c) => {
       const isActive = c.active !== false;
+      const targetLabel = !c.target_quality || c.target_quality === 'ALL' ? 'All Qualities' : c.target_quality;
       const ruleText =
         c.pricing_mode === 'flat_discount'
           ? `Flat ₹${Number(c.amount || 0)} Off`
@@ -386,6 +387,7 @@ function renderCouponsTable() {
       return `
         <tr>
           <td style="font-family:var(--font-mono); font-weight:600;">${escapeHtml(c.code)}</td>
+          <td>${escapeHtml(targetLabel)}</td>
           <td>${escapeHtml(ruleText)}</td>
           <td>
             <span class="status-pill ${isActive ? 'status-pill--active' : 'status-pill--inactive'}">
@@ -671,18 +673,46 @@ function openCategoryModal(category = null) {
   openModal('categoryModal');
 }
 
+function getUniqueProductQualities() {
+  const seen = new Set();
+  const labels = [];
+  state.products.forEach((p) => {
+    parseQualityString(p.quality_prices).forEach((q) => {
+      const key = q.label.toLowerCase();
+      if (q.label && !seen.has(key)) {
+        seen.add(key);
+        labels.push(q.label);
+      }
+    });
+  });
+  return labels;
+}
+
 function openCouponModal(coupon = null) {
   $('couponForm').reset();
+
+  const qualitySelect = $('couponQuality');
+  const qualities = getUniqueProductQualities();
+  const currentQuality = coupon?.target_quality || 'ALL';
+  if (currentQuality !== 'ALL' && !qualities.some((q) => q.toLowerCase() === currentQuality.toLowerCase())) {
+    qualities.push(currentQuality);
+  }
+  qualitySelect.innerHTML =
+    '<option value="ALL">All Qualities</option>' +
+    qualities.map((q) => `<option value="${escapeHtml(q)}">${escapeHtml(q)}</option>`).join('');
+
   if (coupon) {
     $('couponModalTitle').textContent = `Edit Coupon — ${coupon.code}`;
     $('couponEditingId').value = coupon.id;
     $('couponCode').value = coupon.code || '';
+    qualitySelect.value = currentQuality;
     $('couponMode').value = coupon.pricing_mode || 'fixed_price';
     $('couponAmount').value = coupon.amount ?? '';
     $('couponActive').checked = coupon.active !== false;
   } else {
     $('couponModalTitle').textContent = 'Add Coupon';
     $('couponEditingId').value = '';
+    qualitySelect.value = 'ALL';
     $('couponMode').value = 'fixed_price';
     $('couponActive').checked = true;
   }
@@ -991,6 +1021,7 @@ function wireEvents() {
 
     const payload = {
       code,
+      target_quality: $('couponQuality').value || 'ALL',
       pricing_mode: $('couponMode').value === 'flat_discount' ? 'flat_discount' : 'fixed_price',
       amount: Math.round(amount),
       active: $('couponActive').checked,

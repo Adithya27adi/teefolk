@@ -335,7 +335,7 @@ export async function loadCatalogue(options = {}) {
               timeoutMs
             ).catch(() => null),
             fetchWithTimeout(
-              `${baseUrl}/rest/v1/coupons?select=code,pricing_mode,amount,active&active=eq.true`,
+              `${baseUrl}/rest/v1/coupons?select=code,target_quality,pricing_mode,amount,active&active=eq.true`,
               { headers },
               timeoutMs
             ).catch(() => null),
@@ -360,6 +360,7 @@ export async function loadCatalogue(options = {}) {
                 .filter((c) => c && c.active !== false && c.code && Number(c.amount) > 0)
                 .map((c) => ({
                   code: String(c.code).trim().toUpperCase(),
+                  target_quality: String(c.target_quality || 'ALL').trim(),
                   pricing_mode: c.pricing_mode === 'flat_discount' ? 'flat_discount' : 'fixed_price',
                   amount: Number(c.amount),
                 }))

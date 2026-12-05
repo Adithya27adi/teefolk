@@ -213,6 +213,7 @@
             <thead>
               <tr>
                 <th>Coupon Code</th>
+                <th>Target Quality</th>
                 <th>Pricing Rule</th>
                 <th>Status</th>
                 <th style="text-align:right;">Actions</th>
@@ -450,9 +451,15 @@
       </div>
       <form id="couponForm" class="admin-form-grid">
         <input id="couponEditingId" type="hidden" />
-        <div class="admin-field">
-          <label class="admin-field__label" for="couponCode">Coupon Code</label>
-          <input id="couponCode" class="admin-input" type="text" required placeholder="e.g. FIRST, LAUNCH, TEEFOLK" style="text-transform:uppercase;" />
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="couponCode">Coupon Code</label>
+            <input id="couponCode" class="admin-input" type="text" required placeholder="e.g. FIRST, LAUNCH, TEEFOLK" style="text-transform:uppercase;" />
+          </div>
+          <div class="admin-field">
+            <label class="admin-field__label" for="couponQuality">T-Shirt Quality</label>
+            <select id="couponQuality" class="admin-select"></select>
+          </div>
         </div>
         <div class="admin-form-grid admin-form-grid--2">
           <div class="admin-field">

@@ -882,7 +882,7 @@
 /* Product Detail Layout */
 .product-detail {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.25rem;
   max-width: 1080px;
   margin-inline: auto;
@@ -894,6 +894,7 @@
   gap: 0.9rem;
   max-width: 480px;
   width: 100%;
+  min-width: 0;
   margin-inline: auto;
 }
 
@@ -936,6 +937,7 @@
 
 .coupon-box__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -998,6 +1000,8 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .product-info__meta {

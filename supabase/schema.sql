@@ -178,12 +178,22 @@ create policy "Admin full access site offers"
 -- ----------------------------------------------------------------------------
 create table if not exists public.coupons (
   id uuid primary key default gen_random_uuid(),
-  code text not null unique,
+  code text not null,
+  target_quality text not null default 'ALL',
   pricing_mode text not null default 'fixed_price' check (pricing_mode in ('fixed_price', 'flat_discount')),
   amount integer not null check (amount > 0),
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+alter table public.coupons
+  add column if not exists target_quality text not null default 'ALL';
+
+alter table public.coupons
+  drop constraint if exists coupons_code_key;
+
+create unique index if not exists idx_coupons_code_quality
+  on public.coupons (code, target_quality);
 
 alter table public.coupons enable row level security;
 
