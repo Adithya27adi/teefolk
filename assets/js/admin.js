@@ -15,6 +15,7 @@ const state = {
   activeTab: 'dashboard',
   products: [],
   categories: [],
+  coupons: [],
   heroSlides: [],
   offer: null,
   feedback: [],
@@ -98,9 +99,10 @@ async function uploadImageToCloudinary(file) {
 /* ---------- Data Loading ---------- */
 
 async function loadAllAdminData() {
-  const [categories, products, heroSlides, offers, feedback, likesResult] = await Promise.all([
+  const [categories, products, coupons, heroSlides, offers, feedback, likesResult] = await Promise.all([
     adminRestFetch('categories?select=*&order=sort_order.asc,category_name.asc'),
     adminRestFetch('products?select=*&order=created_at.desc'),
+    adminRestFetch('coupons?select=*&order=created_at.desc').catch(() => []),
     adminRestFetch('hero_slides?select=*&order=sort_order.asc,created_at.asc').catch(() => []),
     adminRestFetch('site_offers?select=*&order=updated_at.desc&limit=1').catch(() => []),
     adminRestFetch('customer_feedback?select=*&order=created_at.desc&limit=100').catch(() => []),
@@ -109,6 +111,7 @@ async function loadAllAdminData() {
 
   state.categories = Array.isArray(categories) ? categories : [];
   state.products = Array.isArray(products) ? products : [];
+  state.coupons = Array.isArray(coupons) ? coupons : [];
   state.heroSlides = Array.isArray(heroSlides) ? heroSlides : [];
   state.offer = Array.isArray(offers) && offers.length > 0 ? offers[0] : null;
   state.feedback = Array.isArray(feedback) ? feedback : [];
@@ -124,6 +127,7 @@ function renderAll() {
   renderCategorySelectOptions();
   renderProductsTable();
   renderCategoriesTable();
+  renderCouponsTable();
   renderHeroAndOffer();
   renderFeedbackTable();
 }
@@ -355,6 +359,46 @@ function renderCategoriesTable() {
               <button type="button" class="btn btn--ghost btn--sm" data-action="toggle-category" data-id="${escapeHtml(cat.category_id)}">
                 ${isActive ? 'Deactivate' : 'Activate'}
               </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join('');
+}
+
+function renderCouponsTable() {
+  const tbody = $('couponsTableBody');
+  if (!tbody) return;
+  if (!state.coupons.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="4" style="text-align:center; padding:28px; color:var(--text-muted);">No coupons created yet.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = state.coupons
+    .map((c) => {
+      const isActive = c.active !== false;
+      const ruleText =
+        c.pricing_mode === 'flat_discount'
+          ? `Flat ₹${Number(c.amount || 0)} Off`
+          : `Final Price: ₹${Number(c.amount || 0)}`;
+      return `
+        <tr>
+          <td style="font-family:var(--font-mono); font-weight:600;">${escapeHtml(c.code)}</td>
+          <td>${escapeHtml(ruleText)}</td>
+          <td>
+            <span class="status-pill ${isActive ? 'status-pill--active' : 'status-pill--inactive'}">
+              ${isActive ? 'Active' : 'Inactive'}
+            </span>
+          </td>
+          <td>
+            <div class="row-actions" style="justify-content:flex-end;">
+              <button type="button" class="btn btn--ghost btn--sm" data-action="edit-coupon" data-id="${escapeHtml(c.id)}">Edit</button>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="toggle-coupon" data-id="${escapeHtml(c.id)}">
+                ${isActive ? 'Deactivate' : 'Activate'}
+              </button>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="delete-coupon" data-id="${escapeHtml(c.id)}">Delete</button>
             </div>
           </td>
         </tr>
@@ -627,6 +671,24 @@ function openCategoryModal(category = null) {
   openModal('categoryModal');
 }
 
+function openCouponModal(coupon = null) {
+  $('couponForm').reset();
+  if (coupon) {
+    $('couponModalTitle').textContent = `Edit Coupon — ${coupon.code}`;
+    $('couponEditingId').value = coupon.id;
+    $('couponCode').value = coupon.code || '';
+    $('couponMode').value = coupon.pricing_mode || 'fixed_price';
+    $('couponAmount').value = coupon.amount ?? '';
+    $('couponActive').checked = coupon.active !== false;
+  } else {
+    $('couponModalTitle').textContent = 'Add Coupon';
+    $('couponEditingId').value = '';
+    $('couponMode').value = 'fixed_price';
+    $('couponActive').checked = true;
+  }
+  openModal('couponModal');
+}
+
 function openHeroModal(slide = null) {
   $('heroForm').reset();
   if (slide) {
@@ -666,6 +728,11 @@ const TAB_META = {
     title: 'Categories',
     sub: 'Manage storefront collections and visibility.',
     actionLabel: '+ Add Category',
+  },
+  coupons: {
+    title: 'Coupons',
+    sub: 'Create promo codes and set coupon prices.',
+    actionLabel: '+ Add Coupon',
   },
   hero: {
     title: 'Hero & Offer',
@@ -745,6 +812,7 @@ function wireEvents() {
 
   $('adminPrimaryActionBtn').addEventListener('click', () => {
     if (state.activeTab === 'categories') openCategoryModal();
+    else if (state.activeTab === 'coupons') openCouponModal();
     else if (state.activeTab === 'hero') openHeroModal();
     else if (state.activeTab === 'feedback') loadAllAdminData();
     else openProductModal();
@@ -910,6 +978,45 @@ function wireEvents() {
     }
   });
 
+  /* Coupon Form Submit */
+  $('couponForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const editingId = $('couponEditingId').value.trim();
+    const code = $('couponCode').value.trim().toUpperCase().replace(/\s+/g, '');
+    const amount = Number($('couponAmount').value || 0);
+    if (!code || amount <= 0) {
+      showToast('Valid coupon code and amount are required.', true);
+      return;
+    }
+
+    const payload = {
+      code,
+      pricing_mode: $('couponMode').value === 'flat_discount' ? 'flat_discount' : 'fixed_price',
+      amount: Math.round(amount),
+      active: $('couponActive').checked,
+    };
+
+    try {
+      if (editingId) {
+        await adminRestFetch(`coupons?id=eq.${encodeURIComponent(editingId)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await adminRestFetch('coupons', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      }
+      invalidateCatalogueCache();
+      closeModal('couponModal');
+      await loadAllAdminData();
+      showToast(editingId ? 'Coupon updated.' : 'Coupon created.');
+    } catch (err) {
+      showToast(err.message || 'Failed to save coupon.', true);
+    }
+  });
+
   /* Offer Form Submit */
   $('offerForm').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -1016,6 +1123,25 @@ function wireEvents() {
         invalidateCatalogueCache();
         await loadAllAdminData();
         showToast('Category visibility updated.');
+      } else if (action === 'edit-coupon') {
+        const coupon = state.coupons.find((c) => String(c.id) === String(id));
+        if (coupon) openCouponModal(coupon);
+      } else if (action === 'toggle-coupon') {
+        const coupon = state.coupons.find((c) => String(c.id) === String(id));
+        if (!coupon) return;
+        await adminRestFetch(`coupons?id=eq.${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ active: coupon.active === false }),
+        });
+        invalidateCatalogueCache();
+        await loadAllAdminData();
+        showToast('Coupon visibility updated.');
+      } else if (action === 'delete-coupon') {
+        if (!window.confirm('Delete this coupon permanently?')) return;
+        await adminRestFetch(`coupons?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+        invalidateCatalogueCache();
+        await loadAllAdminData();
+        showToast('Coupon deleted.');
       } else if (action === 'edit-hero') {
         const slide = state.heroSlides.find((s) => String(s.id) === String(id));
         if (slide) openHeroModal(slide);

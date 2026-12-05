@@ -174,6 +174,35 @@ create policy "Admin full access site offers"
   with check (public.is_admin());
 
 -- ----------------------------------------------------------------------------
+-- 4b. Coupons Table (Admin-manageable)
+-- ----------------------------------------------------------------------------
+create table if not exists public.coupons (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  pricing_mode text not null default 'fixed_price' check (pricing_mode in ('fixed_price', 'flat_discount')),
+  amount integer not null check (amount > 0),
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.coupons enable row level security;
+
+drop policy if exists "Public read active coupons" on public.coupons;
+create policy "Public read active coupons"
+  on public.coupons
+  for select
+  to anon
+  using (active = true);
+
+drop policy if exists "Admin full access coupons" on public.coupons;
+create policy "Admin full access coupons"
+  on public.coupons
+  for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- ----------------------------------------------------------------------------
 -- 5. Product Likes & Customer Feedback (Preserved)
 -- ----------------------------------------------------------------------------
 create table if not exists public.product_likes (
@@ -331,6 +360,7 @@ grant select on public.categories to anon;
 grant select on public.products to anon;
 grant select on public.hero_slides to anon;
 grant select on public.site_offers to anon;
+grant select on public.coupons to anon;
 grant insert on public.customer_feedback to anon;
 
 grant select on public.admin_users to authenticated;
@@ -338,6 +368,7 @@ grant select, insert, update, delete on public.categories to authenticated;
 grant select, insert, update, delete on public.products to authenticated;
 grant select, insert, update, delete on public.hero_slides to authenticated;
 grant select, insert, update, delete on public.site_offers to authenticated;
+grant select, insert, update, delete on public.coupons to authenticated;
 grant select, delete on public.customer_feedback to authenticated;
 
 grant execute on function public.is_admin() to authenticated;

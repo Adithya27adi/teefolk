@@ -49,6 +49,7 @@
         <button type="button" class="admin-nav__btn is-active" data-tab="dashboard">Dashboard</button>
         <button type="button" class="admin-nav__btn" data-tab="products">Products</button>
         <button type="button" class="admin-nav__btn" data-tab="categories">Categories</button>
+        <button type="button" class="admin-nav__btn" data-tab="coupons">Coupons</button>
         <button type="button" class="admin-nav__btn" data-tab="hero">Hero &amp; Offer</button>
         <button type="button" class="admin-nav__btn" data-tab="feedback">Feedback</button>
       </nav>
@@ -202,6 +203,23 @@
               <tbody id="heroSlidesTableBody"></tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- Tab: Coupons -->
+      <section id="tab-coupons" class="admin-tab-panel" hidden>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Coupon Code</th>
+                <th>Pricing Rule</th>
+                <th>Status</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="couponsTableBody"></tbody>
+          </table>
         </div>
       </section>
 
@@ -418,6 +436,44 @@
         <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:8px;">
           <button type="button" class="btn btn--ghost" data-close-modal="heroModal">Cancel</button>
           <button type="submit" class="btn btn--primary">Save Slide</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Coupon Modal -->
+  <div id="couponModal" class="admin-modal" hidden>
+    <div class="admin-modal__dialog">
+      <div class="admin-modal__head">
+        <h2 id="couponModalTitle" style="margin:0; font-family:var(--font-serif); font-size:1.5rem;">Add Coupon</h2>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-modal="couponModal">Close</button>
+      </div>
+      <form id="couponForm" class="admin-form-grid">
+        <input id="couponEditingId" type="hidden" />
+        <div class="admin-field">
+          <label class="admin-field__label" for="couponCode">Coupon Code</label>
+          <input id="couponCode" class="admin-input" type="text" required placeholder="e.g. FIRST, LAUNCH, TEEFOLK" style="text-transform:uppercase;" />
+        </div>
+        <div class="admin-form-grid admin-form-grid--2">
+          <div class="admin-field">
+            <label class="admin-field__label" for="couponMode">Pricing Mode</label>
+            <select id="couponMode" class="admin-select">
+              <option value="fixed_price">Set Final Price (₹)</option>
+              <option value="flat_discount">Flat Discount (₹ off)</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label class="admin-field__label" for="couponAmount">Price / Discount (₹)</label>
+            <input id="couponAmount" class="admin-input" type="number" min="1" step="1" required placeholder="279" />
+          </div>
+        </div>
+        <label class="admin-checkbox-row">
+          <input id="couponActive" class="admin-checkbox" type="checkbox" checked />
+          <span>Active (customers can apply on product pages)</span>
+        </label>
+        <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:8px;">
+          <button type="button" class="btn btn--ghost" data-close-modal="couponModal">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save Coupon</button>
         </div>
       </form>
     </div>

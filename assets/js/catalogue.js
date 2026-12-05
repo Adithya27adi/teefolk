@@ -313,7 +313,7 @@ export async function loadCatalogue(options = {}) {
       if (hasSupabase) {
         try {
           const headers = getSupabaseAnonHeaders();
-          const [catRes, prodRes, heroRes, offerRes] = await Promise.all([
+          const [catRes, prodRes, heroRes, offerRes, couponRes] = await Promise.all([
             fetchWithTimeout(
               `${baseUrl}/rest/v1/categories?select=category_id,category_name,slug,description,image_url,active,sort_order&active=eq.true&order=sort_order.asc,category_name.asc`,
               { headers },
@@ -334,13 +334,19 @@ export async function loadCatalogue(options = {}) {
               { headers },
               timeoutMs
             ).catch(() => null),
+            fetchWithTimeout(
+              `${baseUrl}/rest/v1/coupons?select=code,pricing_mode,amount,active&active=eq.true`,
+              { headers },
+              timeoutMs
+            ).catch(() => null),
           ]);
 
-          const [rawCategories, rawProducts, rawHero, rawOffers] = await Promise.all([
+          const [rawCategories, rawProducts, rawHero, rawOffers, rawCoupons] = await Promise.all([
             catRes.json(),
             prodRes.json(),
             heroRes ? heroRes.json() : Promise.resolve([]),
             offerRes ? offerRes.json() : Promise.resolve([]),
+            couponRes && couponRes.ok ? couponRes.json() : Promise.resolve([]),
           ]);
 
           const categories = normalizeCategories(rawCategories);
@@ -349,17 +355,27 @@ export async function loadCatalogue(options = {}) {
           const heroSlides = normalizeHeroSlides(rawHero);
           const parsedOffer = normalizeOffer(rawOffers);
           const offer = parsedOffer || TEEFOLK_CONFIG.defaultOffer;
+          const coupons = Array.isArray(rawCoupons)
+            ? rawCoupons
+                .filter((c) => c && c.active !== false && c.code && Number(c.amount) > 0)
+                .map((c) => ({
+                  code: String(c.code).trim().toUpperCase(),
+                  pricing_mode: c.pricing_mode === 'flat_discount' ? 'flat_discount' : 'fixed_price',
+                  amount: Number(c.amount),
+                }))
+            : [];
 
           const result = {
             categories,
             products,
             heroSlides,
             offer,
+            coupons,
             source: 'supabase',
             warning: null,
           };
 
-          writeCache({ categories, products, heroSlides, offer });
+          writeCache({ categories, products, heroSlides, offer, coupons });
           inMemoryCatalogue = result;
           return result;
         } catch (error) {

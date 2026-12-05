@@ -52,43 +52,63 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1.4rem;
-      transition: opacity 0.38s ease, visibility 0.38s ease;
+      gap: 1.15rem;
+      transition: opacity 0.42s ease, visibility 0.42s ease;
     }
     .tf-preloader.is-done {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    .tf-preloader__logo {
-      width: clamp(148px, 30vw, 230px);
-      height: auto;
-      mix-blend-mode: lighten;
-      animation: tfLogoPulse 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .tf-preloader__track {
-      width: 140px;
-      height: 2px;
-      background: rgba(242, 239, 234, 0.14);
+    .tf-preloader__emblem {
+      width: clamp(160px, 34vw, 240px);
+      aspect-ratio: 821 / 300;
       overflow: hidden;
+      animation: tfEmblemIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .tf-preloader__bar {
+    .tf-preloader__logo {
       width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, #b81d24, #d4af37);
-      transform-origin: left center;
-      animation: tfLoadBar 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      height: auto;
+      display: block;
+      mix-blend-mode: lighten;
     }
-    @keyframes tfLogoPulse {
-      from { opacity: 0; transform: scale(0.94); }
+    .tf-preloader__wordmark {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.14em;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(1.7rem, 4.6vw, 2.55rem);
+      letter-spacing: 0.08em;
+      color: #f3ebd8;
+      text-shadow: 0 2px 18px rgba(212, 175, 55, 0.18);
+      line-height: 1;
+    }
+    .tf-preloader__char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(14px) scale(0.92);
+      animation: tfCharIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(0.36s + var(--i, 0) * 0.11s);
+    }
+    .tf-preloader__char--gap {
+      margin-left: 0.22em;
+    }
+    @keyframes tfEmblemIn {
+      from { opacity: 0; transform: scale(0.92); }
       to { opacity: 1; transform: scale(1); }
     }
-    @keyframes tfLoadBar {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
+    @keyframes tfCharIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .tf-preloader__logo, .tf-preloader__bar { animation: none; }
+      .tf-preloader__emblem, .tf-preloader__char {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
     }
   </style>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
@@ -97,8 +117,18 @@
 
 <body data-page="home">
   <div id="tfPreloader" class="tf-preloader" aria-hidden="true">
-    <img class="tf-preloader__logo" src="./assets/images/logo.png" alt="TEEFOLK" width="821" height="454" />
-    <div class="tf-preloader__track"><div class="tf-preloader__bar"></div></div>
+    <div class="tf-preloader__emblem">
+      <img class="tf-preloader__logo" src="./assets/images/logo.png" alt="TEEFOLK Crest" width="821" height="454" />
+    </div>
+    <div class="tf-preloader__wordmark" aria-label="TEE FOLK">
+      <span class="tf-preloader__char" style="--i:0">T</span>
+      <span class="tf-preloader__char" style="--i:1">E</span>
+      <span class="tf-preloader__char" style="--i:2">E</span>
+      <span class="tf-preloader__char tf-preloader__char--gap" style="--i:3">F</span>
+      <span class="tf-preloader__char" style="--i:4">O</span>
+      <span class="tf-preloader__char" style="--i:5">L</span>
+      <span class="tf-preloader__char" style="--i:6">K</span>
+    </div>
   </div>
   <script>
     (function () {
@@ -108,8 +138,8 @@
         el.classList.add('is-done');
         setTimeout(function () {
           if (el.parentNode) el.parentNode.removeChild(el);
-        }, 420);
-      }, 1200);
+        }, 460);
+      }, 2000);
     })();
   </script>
   <a class="skip-link" href="#main-content">Skip to content</a>

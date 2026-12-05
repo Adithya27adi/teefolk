@@ -725,7 +725,7 @@ async function initProductPage() {
   const breadcrumbCat = document.querySelector('[data-product-breadcrumb-cat]');
   const breadcrumbName = document.querySelector('[data-product-breadcrumb-name]');
 
-  const { products, warning } = await loadCatalogue();
+  const { products, coupons = [], warning } = await loadCatalogue();
   fetchLikeSummary();
   renderStatusWarning(warning);
 
@@ -880,22 +880,53 @@ async function initProductPage() {
     quality: defaultQuality?.label || '',
     price: defaultQuality?.price ?? product.minPrice ?? null,
     actualPrice: defaultQuality?.actualPrice ?? product.minActualPrice ?? null,
+    appliedCoupon: null,
     color: product.colors?.[0] || '',
     size: product.sizes?.[0] || '',
   };
 
+  const couponBoxEl = document.querySelector('[data-coupon-box]');
+  const couponInputEl = document.querySelector('[data-coupon-input]');
+  const couponApplyBtn = document.querySelector('[data-coupon-apply]');
+  const couponRemoveBtn = document.querySelector('[data-coupon-remove]');
+  const couponMsgEl = document.querySelector('[data-coupon-msg]');
+
+  const getEffectivePrices = () => {
+    const basePrice = selection.price;
+    const baseActual = selection.actualPrice;
+    const coupon = selection.appliedCoupon;
+    if (typeof basePrice !== 'number' || basePrice <= 0 || !coupon) {
+      return { finalPrice: basePrice, strikePrice: baseActual };
+    }
+    const finalPrice =
+      coupon.pricing_mode === 'flat_discount'
+        ? Math.max(1, basePrice - coupon.amount)
+        : Math.min(basePrice, coupon.amount);
+    const strikePrice =
+      finalPrice < basePrice
+        ? Math.max(baseActual || 0, basePrice)
+        : baseActual;
+    return { finalPrice, strikePrice };
+  };
+
   const updatePriceAndWhatsApp = () => {
+    const { finalPrice, strikePrice } = getEffectivePrices();
+
+    if (couponBoxEl) {
+      couponBoxEl.hidden = !(coupons.length > 0 && typeof selection.price === 'number' && selection.price > 0);
+    }
+
     if (priceEl) {
-      if (typeof selection.price === 'number' && selection.price > 0) {
+      if (typeof finalPrice === 'number' && finalPrice > 0) {
         priceEl.replaceChildren();
         const offerSpan = document.createElement('span');
-        offerSpan.textContent = `₹${selection.price}`;
+        offerSpan.textContent = `₹${finalPrice}`;
         priceEl.appendChild(offerSpan);
 
-        if (typeof selection.actualPrice === 'number' && selection.actualPrice > selection.price) {
+        if (typeof strikePrice === 'number' && strikePrice > finalPrice) {
           const actualSpan = document.createElement('del');
           actualSpan.className = 'price-actual';
-          actualSpan.textContent = `₹${selection.actualPrice}`;
+          actualSpan.textContent = `₹${strikePrice}`;
           priceEl.appendChild(actualSpan);
         }
         priceEl.hidden = false;
@@ -911,7 +942,8 @@ async function initProductPage() {
       productId: product.product_id,
       categoryName: product.category_name,
       quality: selection.quality,
-      price: selection.price,
+      price: finalPrice,
+      couponCode: selection.appliedCoupon?.code || '',
       color: selection.color,
       size: selection.size,
       productUrl: window.location.href,
@@ -1065,6 +1097,58 @@ async function initProductPage() {
       alert('WhatsApp business number is not configured yet. Update `contact.whatsappNumber` in assets/js/config.js.');
     });
   }
+
+  const applyCouponCode = () => {
+    if (!couponInputEl || !couponMsgEl) return;
+    const rawCode = couponInputEl.value.trim().toUpperCase();
+    if (!rawCode) {
+      couponMsgEl.textContent = 'Enter a coupon code.';
+      couponMsgEl.classList.add('is-error');
+      couponMsgEl.hidden = false;
+      return;
+    }
+
+    const match = coupons.find((c) => c.code === rawCode);
+    if (!match) {
+      selection.appliedCoupon = null;
+      couponMsgEl.textContent = `Coupon "${rawCode}" is invalid or expired.`;
+      couponMsgEl.classList.add('is-error');
+      couponMsgEl.hidden = false;
+      if (couponRemoveBtn) couponRemoveBtn.hidden = true;
+      updatePriceAndWhatsApp();
+      return;
+    }
+
+    selection.appliedCoupon = match;
+    const { finalPrice } = getEffectivePrices();
+    const saved = typeof selection.price === 'number' ? Math.max(0, selection.price - finalPrice) : 0;
+    couponMsgEl.textContent =
+      saved > 0
+        ? `${match.code} applied — ₹${saved} off (Final: ₹${finalPrice})`
+        : `${match.code} applied (Final: ₹${finalPrice})`;
+    couponMsgEl.classList.remove('is-error');
+    couponMsgEl.hidden = false;
+    couponInputEl.value = match.code;
+    if (couponApplyBtn) couponApplyBtn.hidden = true;
+    if (couponRemoveBtn) couponRemoveBtn.hidden = false;
+    updatePriceAndWhatsApp();
+  };
+
+  couponApplyBtn?.addEventListener('click', applyCouponCode);
+  couponInputEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyCouponCode();
+    }
+  });
+  couponRemoveBtn?.addEventListener('click', () => {
+    selection.appliedCoupon = null;
+    if (couponInputEl) couponInputEl.value = '';
+    if (couponMsgEl) couponMsgEl.hidden = true;
+    if (couponApplyBtn) couponApplyBtn.hidden = false;
+    if (couponRemoveBtn) couponRemoveBtn.hidden = true;
+    updatePriceAndWhatsApp();
+  });
 
   updatePriceAndWhatsApp();
 

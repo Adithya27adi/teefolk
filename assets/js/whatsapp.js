@@ -36,6 +36,7 @@ export function buildWhatsAppEnquiryUrl({
   categoryName,
   quality,
   price,
+  couponCode,
   color,
   size,
   productUrl,
@@ -55,6 +56,7 @@ export function buildWhatsAppEnquiryUrl({
   ];
 
   if (quality) messageLines.push(`Quality: ${quality}`);
+  if (couponCode) messageLines.push(`Coupon Applied: ${couponCode}`);
   if (typeof price === 'number' && price > 0) messageLines.push(`Price: ₹${price}`);
   if (color) messageLines.push(`Color: ${color}`);
   if (size) messageLines.push(`Size: ${size}`);

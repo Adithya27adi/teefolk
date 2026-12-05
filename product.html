@@ -159,6 +159,23 @@
               </div>
             </div>
 
+            <div class="coupon-box" data-coupon-box hidden>
+              <span class="variant-group__label">Coupon Code</span>
+              <div class="coupon-box__row">
+                <input
+                  type="text"
+                  class="coupon-box__input"
+                  data-coupon-input
+                  placeholder="Enter code (e.g. FIRST)"
+                  maxlength="32"
+                  autocomplete="off"
+                />
+                <button type="button" class="btn btn--ghost btn--sm" data-coupon-apply>Apply</button>
+                <button type="button" class="btn btn--ghost btn--sm" data-coupon-remove hidden>Remove</button>
+              </div>
+              <p class="coupon-box__msg" data-coupon-msg hidden></p>
+            </div>
+
             <div class="product-info__cta">
               <a class="btn btn--whatsapp btn--full" data-buy-whatsapp href="#">
                 <i data-lucide="message-circle" aria-hidden="true"></i>
