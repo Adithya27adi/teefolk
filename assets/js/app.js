@@ -28,6 +28,7 @@ import {
   fetchLikeSummary,
   getLikeState,
   isSupabaseConfigured,
+  recordSiteVisit,
 } from './likes.js';
 import { submitCustomerFeedback } from './feedback.js';
 
@@ -1513,6 +1514,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (page !== '404') {
     loadCatalogue().then(({ offer }) => initFloatingOffer(offer));
+    setTimeout(() => recordSiteVisit(), 1800);
   }
 });
 

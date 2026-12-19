@@ -267,3 +267,25 @@ export function createLikeButton(product, options = {}) {
   return btn;
 }
 
+/**
+ * Records a lightweight, deduplicated daily visit ping in Supabase without blocking page load.
+ */
+export function recordSiteVisit() {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const pingKey = `teefolk_visit_pinged_${today}`;
+    if (sessionStorage.getItem(pingKey)) return;
+    sessionStorage.setItem(pingKey, '1');
+
+    fetch(`${getSupabaseUrl()}/rest/v1/rpc/record_site_visit`, {
+      method: 'POST',
+      headers: getSupabaseHeaders(),
+      body: JSON.stringify({ p_visitor_id: getVisitorId() }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Never block storefront UX on analytics
+  }
+}
+

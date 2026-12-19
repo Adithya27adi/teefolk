@@ -385,4 +385,77 @@ grant execute on function public.is_admin() to authenticated;
 grant execute on function public.get_like_summary(text) to anon, authenticated;
 grant execute on function public.toggle_product_like(text, text) to anon, authenticated;
 
+-- ----------------------------------------------------------------------------
+-- 8. Storefront Visitor Analytics & Admin Growth Stats
+-- ----------------------------------------------------------------------------
+create table if not exists public.site_visits (
+  id uuid primary key default gen_random_uuid(),
+  visitor_id text not null,
+  visit_date date not null default current_date,
+  created_at timestamptz not null default now(),
+  constraint site_visits_unique_daily unique (visitor_id, visit_date)
+);
+
+create index if not exists idx_site_visits_date
+  on public.site_visits (visit_date);
+
+alter table public.site_visits enable row level security;
+
+drop policy if exists "Admin read site visits" on public.site_visits;
+create policy "Admin read site visits"
+  on public.site_visits
+  for select
+  to authenticated
+  using (public.is_admin());
+
+create or replace function public.record_site_visit(p_visitor_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_visitor_id text := trim(coalesce(p_visitor_id, ''));
+begin
+  if v_visitor_id = '' or char_length(v_visitor_id) > 128 then
+    return;
+  end if;
+
+  insert into public.site_visits (visitor_id, visit_date)
+  values (v_visitor_id, (now() at time zone 'Asia/Kolkata')::date)
+  on conflict on constraint site_visits_unique_daily do nothing;
+end;
+$$;
+
+create or replace function public.get_admin_growth_stats()
+returns table (
+  visitors_today bigint,
+  total_visitors bigint,
+  likes_today bigint,
+  total_likes bigint
+)
+language plpgsql
+security definer
+stable
+set search_path = public
+as $$
+declare
+  v_today date := (now() at time zone 'Asia/Kolkata')::date;
+begin
+  if not public.is_admin() then
+    raise exception 'Unauthorized';
+  end if;
+
+  return query
+  select
+    (select count(*)::bigint from public.site_visits sv where sv.visit_date = v_today) as visitors_today,
+    (select count(distinct sv.visitor_id)::bigint from public.site_visits sv) as total_visitors,
+    (select count(*)::bigint from public.product_likes pl where (pl.created_at at time zone 'Asia/Kolkata')::date = v_today) as likes_today,
+    (select count(*)::bigint from public.product_likes pl) as total_likes;
+end;
+$$;
+
+grant execute on function public.record_site_visit(text) to anon, authenticated;
+grant execute on function public.get_admin_growth_stats() to authenticated;
+
 notify pgrst, 'reload schema';

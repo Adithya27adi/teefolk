@@ -20,6 +20,7 @@ const state = {
   offer: null,
   feedback: [],
   likesMap: new Map(),
+  growthStats: null,
 };
 
 function $(id) {
@@ -99,7 +100,7 @@ async function uploadImageToCloudinary(file) {
 /* ---------- Data Loading ---------- */
 
 async function loadAllAdminData() {
-  const [categories, products, coupons, heroSlides, offers, feedback, likesResult] = await Promise.all([
+  const [categories, products, coupons, heroSlides, offers, feedback, likesResult, growthRows] = await Promise.all([
     adminRestFetch('categories?select=*&order=sort_order.asc,category_name.asc'),
     adminRestFetch('products?select=*&order=created_at.desc'),
     adminRestFetch('coupons?select=*&order=created_at.desc').catch(() => []),
@@ -107,6 +108,7 @@ async function loadAllAdminData() {
     adminRestFetch('site_offers?select=*&order=updated_at.desc&limit=1').catch(() => []),
     adminRestFetch('customer_feedback?select=*&order=created_at.desc&limit=100').catch(() => []),
     fetchLikeSummary(true).catch(() => ({ ok: false, map: new Map() })),
+    adminRestFetch('rpc/get_admin_growth_stats', { method: 'POST' }).catch(() => null),
   ]);
 
   state.categories = Array.isArray(categories) ? categories : [];
@@ -116,6 +118,7 @@ async function loadAllAdminData() {
   state.offer = Array.isArray(offers) && offers.length > 0 ? offers[0] : null;
   state.feedback = Array.isArray(feedback) ? feedback : [];
   state.likesMap = likesResult?.map instanceof Map ? likesResult.map : new Map();
+  state.growthStats = Array.isArray(growthRows) && growthRows.length > 0 ? growthRows[0] : growthRows;
 
   renderAll();
 }
@@ -176,6 +179,17 @@ function renderDashboard() {
   const total = state.products.length;
   const active = state.products.filter((p) => p.active !== false).length;
   const inactive = total - active;
+
+  let fallbackTotalLikes = 0;
+  state.likesMap.forEach((v) => {
+    fallbackTotalLikes += Number(v?.count || 0);
+  });
+
+  const stats = state.growthStats;
+  $('kpiVisitorsToday').textContent = stats && stats.visitors_today != null ? String(stats.visitors_today) : '—';
+  $('kpiTotalVisitors').textContent = stats && stats.total_visitors != null ? String(stats.total_visitors) : '—';
+  $('kpiLikesToday').textContent = stats && stats.likes_today != null ? String(stats.likes_today) : '—';
+  $('kpiTotalLikes').textContent = stats && stats.total_likes != null ? String(stats.total_likes) : String(fallbackTotalLikes);
 
   $('kpiTotalProducts').textContent = String(total);
   $('kpiActiveProducts').textContent = String(active);
