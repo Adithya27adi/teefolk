@@ -30,9 +30,103 @@
   <link rel="stylesheet" href="./assets/css/style.css?v=2" />
   <link rel="stylesheet" href="./assets/css/components.css?v=2" />
   <link rel="stylesheet" href="./assets/css/responsive.css?v=2" />
+  <link rel="preload" as="image" href="./assets/images/Ornate%20TF%20Gold%20and%20Burgundy%20Emblem.png" />
+  <style>
+    .tf-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #060606;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      transition: opacity 0.42s ease, visibility 0.42s ease;
+    }
+    .tf-preloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .tf-preloader__emblem {
+      width: clamp(175px, 38vw, 270px);
+      animation: tfEmblemIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .tf-preloader__logo {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .tf-preloader__wordmark {
+      margin-top: -0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.03em;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(1.7rem, 4.6vw, 2.55rem);
+      letter-spacing: 0.02em;
+      color: #f3ebd8;
+      text-shadow: 0 2px 18px rgba(212, 175, 55, 0.18);
+      line-height: 1;
+    }
+    .tf-preloader__char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(14px) scale(0.92);
+      animation: tfCharIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(0.36s + var(--i, 0) * 0.11s);
+    }
+    .tf-preloader__char--gap {
+      margin-left: 0.2em;
+    }
+    @keyframes tfEmblemIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes tfCharIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tf-preloader__emblem, .tf-preloader__char {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
 </head>
 
 <body data-page="home">
+  <div id="tfPreloader" class="tf-preloader" aria-hidden="true">
+    <div class="tf-preloader__emblem">
+      <img class="tf-preloader__logo" src="./assets/images/Ornate%20TF%20Gold%20and%20Burgundy%20Emblem.png" alt="TEEFOLK Crest" width="1913" height="822" />
+    </div>
+    <div class="tf-preloader__wordmark" aria-label="TEE FOLK">
+      <span class="tf-preloader__char" style="--i:0">T</span>
+      <span class="tf-preloader__char" style="--i:1">E</span>
+      <span class="tf-preloader__char" style="--i:2">E</span>
+      <span class="tf-preloader__char tf-preloader__char--gap" style="--i:3">F</span>
+      <span class="tf-preloader__char" style="--i:4">O</span>
+      <span class="tf-preloader__char" style="--i:5">L</span>
+      <span class="tf-preloader__char" style="--i:6">K</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById('tfPreloader');
+      if (!el) return;
+      setTimeout(function () {
+        el.classList.add('is-done');
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 460);
+      }, 2000);
+    })();
+  </script>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">

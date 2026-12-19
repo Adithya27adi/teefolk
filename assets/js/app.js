@@ -867,8 +867,12 @@ async function initProductPage() {
     });
   }
 
+  let activeImgIdx = 0;
+
   const setActiveImage = (index) => {
-    const chosenRaw = images[index] || placeholder;
+    const total = images.length;
+    activeImgIdx = ((index % total) + total) % total;
+    const chosenRaw = images[activeImgIdx] || placeholder;
     if (mainImg) {
       mainImg.style.opacity = '0.65';
       mainImg.src = getOptimizedImageUrl(chosenRaw, TEEFOLK_CONFIG.images.detailWidth, placeholder);
@@ -879,7 +883,7 @@ async function initProductPage() {
       } else {
         mainImg.removeAttribute('srcset');
       }
-      mainImg.alt = `${product.product_name} — View ${index + 1}`;
+      mainImg.alt = `${product.product_name} — View ${activeImgIdx + 1}`;
       attachImageFallback(mainImg, placeholder);
       mainImg.onload = () => {
         mainImg.style.opacity = '1';
@@ -888,12 +892,29 @@ async function initProductPage() {
 
     if (thumbsWrap) {
       thumbsWrap.querySelectorAll('.gallery__thumb').forEach((btn, idx) => {
-        const isActive = idx === index;
+        const isActive = idx === activeImgIdx;
         btn.classList.toggle('is-active', isActive);
         btn.setAttribute('aria-pressed', String(isActive));
       });
     }
   };
+
+  const galleryStage = mainImg?.closest('.gallery__stage');
+  if (galleryStage && images.length > 1) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    galleryStage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+    galleryStage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
+        setActiveImage(dx < 0 ? activeImgIdx + 1 : activeImgIdx - 1);
+      }
+    }, { passive: true });
+  }
 
   setActiveImage(0);
 
