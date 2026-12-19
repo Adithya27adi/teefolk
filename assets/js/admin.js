@@ -206,10 +206,10 @@ function renderDashboard() {
 
   $('dashMostLiked').innerHTML = mostLiked.length
     ? mostLiked
-        .map((p) => {
-          const thumb = getOptimizedImageUrl(p.image_1, 120, '');
-          const count = getProductLikesCount(p.product_id);
-          return `
+      .map((p) => {
+        const thumb = getOptimizedImageUrl(p.image_1, 120, '');
+        const count = getProductLikesCount(p.product_id);
+        return `
             <div class="mini-row">
               <div class="mini-row__left">
                 ${thumb ? `<img class="mini-row__thumb" src="${escapeHtml(thumb)}" alt="" />` : '<div class="mini-row__thumb"></div>'}
@@ -221,16 +221,16 @@ function renderDashboard() {
               <span class="status-pill status-pill--active">${count} likes</span>
             </div>
           `;
-        })
-        .join('')
+      })
+      .join('')
     : '<p class="admin-topbar__sub">No products yet.</p>';
 
   $('dashRecentProducts').innerHTML = recent.length
     ? recent
-        .map((p) => {
-          const thumb = getOptimizedImageUrl(p.image_1, 120, '');
-          const statusClass = p.active !== false ? 'status-pill--active' : 'status-pill--inactive';
-          return `
+      .map((p) => {
+        const thumb = getOptimizedImageUrl(p.image_1, 120, '');
+        const statusClass = p.active !== false ? 'status-pill--active' : 'status-pill--inactive';
+        return `
             <div class="mini-row">
               <div class="mini-row__left">
                 ${thumb ? `<img class="mini-row__thumb" src="${escapeHtml(thumb)}" alt="" />` : '<div class="mini-row__thumb"></div>'}
@@ -242,8 +242,8 @@ function renderDashboard() {
               <span class="status-pill ${statusClass}">${p.active !== false ? 'Active' : 'Inactive'}</span>
             </div>
           `;
-        })
-        .join('')
+      })
+      .join('')
     : '<p class="admin-topbar__sub">No products added yet.</p>';
 }
 
@@ -261,8 +261,8 @@ function renderCategorySelectOptions() {
 
   modalSelect.innerHTML = state.categories.length
     ? state.categories
-        .map((cat) => `<option value="${escapeHtml(cat.category_id)}">${escapeHtml(cat.category_name)}</option>`)
-        .join('')
+      .map((cat) => `<option value="${escapeHtml(cat.category_id)}">${escapeHtml(cat.category_name)}</option>`)
+      .join('')
     : '<option value="">Create a category first</option>';
 }
 
@@ -487,11 +487,10 @@ function renderFeedbackTable() {
           </td>
           <td style="max-width:340px;">${escapeHtml(item.feedback || '')}</td>
           <td>
-            ${
-              item.image_url
-                ? `<a href="${escapeHtml(item.image_url)}" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">View Image ↗</a>`
-                : '—'
-            }
+            ${item.image_url
+          ? `<a href="${escapeHtml(item.image_url)}" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">View Image ↗</a>`
+          : '—'
+        }
           </td>
           <td>${escapeHtml(dateStr)}</td>
           <td>
@@ -646,14 +645,32 @@ function openProductModal(product = null) {
     $('productModalTitle').textContent = 'Add Product';
     $('prodEditingId').value = '';
     $('prodId').disabled = false;
+    $('prodId').value = getNextProductId();
     $('prodActive').checked = true;
     $('prodInStock').checked = true;
-    addQualityRow();
+    addQualityRow({ label: '240 GSM Oversized', actualPrice: '599', offerPrice: '399' });
+    addQualityRow({ label: '180 GSM Regular Fit', actualPrice: '499', offerPrice: '299' });
     addImageSlot('', 'Primary Image');
     addImageSlot('', 'Secondary Image');
   }
 
   openModal('productModal');
+}
+
+function getNextProductId() {
+  let maxNum = 0;
+  let padWidth = 3;
+  state.products.forEach((p) => {
+    const match = String(p.product_id || '').trim().match(/^tf(\d+)$/i);
+    if (match) {
+      const num = Number(match[1]);
+      if (Number.isFinite(num) && num >= maxNum) {
+        maxNum = num;
+        padWidth = Math.max(3, match[1].length);
+      }
+    }
+  });
+  return `TF${String(maxNum + 1).padStart(padWidth, '0')}`;
 }
 
 function openCategoryModal(category = null) {
@@ -870,15 +887,6 @@ function wireEvents() {
     btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
   });
 
-  $('prodName').addEventListener('input', () => {
-    if (!$('prodEditingId').value && !$('prodId').dataset.touched) {
-      $('prodId').value = slugify($('prodName').value);
-    }
-  });
-  $('prodId').addEventListener('input', () => {
-    $('prodId').dataset.touched = '1';
-  });
-
   $('catName').addEventListener('input', () => {
     if (!$('catEditingId').value && !$('catId').dataset.touched) {
       $('catId').value = slugify($('catName').value);
@@ -935,7 +943,11 @@ function wireEvents() {
   $('productForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const editingId = $('prodEditingId').value.trim();
-    const id = editingId || slugify($('prodId').value);
+    const rawId = String($('prodId').value || '')
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const id = editingId || rawId;
     if (!id) {
       showToast('Product ID is required.', true);
       return;
