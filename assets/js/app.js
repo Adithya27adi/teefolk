@@ -31,9 +31,34 @@ import {
 } from './likes.js';
 import { submitCustomerFeedback } from './feedback.js';
 
+let lucideLoadingPromise = null;
+function ensureLucideLoaded() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+    return Promise.resolve();
+  }
+  if (lucideLoadingPromise) return lucideLoadingPromise;
+  lucideLoadingPromise = new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js';
+    script.async = true;
+    script.onload = () => {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      resolve();
+    };
+    script.onerror = () => resolve();
+    document.head.appendChild(script);
+  });
+  return lucideLoadingPromise;
+}
+
 function refreshIcons() {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
+  } else {
+    requestAnimationFrame(() => setTimeout(ensureLucideLoaded, 0));
   }
 }
 
@@ -158,9 +183,33 @@ function initHeroCarousel(heroSlides) {
   let currentIdx = 0;
   let autoTimer = null;
 
-  slidesContainer.replaceChildren();
+  const extractAssetKey = (url) => {
+    const clean = String(url || '').trim();
+    const match = clean.match(/\/image\/upload\/(?:[^/]+\/)?(v\d+\/.+)$/i);
+    return match ? match[1] : clean;
+  };
+
+  const initialCard = slidesContainer.querySelector('.arc-card');
+  const initialImg = initialCard?.querySelector('img');
+  const firstKey = extractAssetKey(slides[0]?.image_url);
+  const existingKey = initialImg?.dataset.heroKey || extractAssetKey(initialImg?.getAttribute('src') || '');
+  const canReuseInitial = Boolean(initialCard && initialImg && firstKey && existingKey === firstKey);
+
+  if (!canReuseInitial) {
+    slidesContainer.replaceChildren();
+  } else {
+    Array.from(slidesContainer.children).forEach((child) => {
+      if (child !== initialCard) child.remove();
+    });
+  }
+
   slidesContainer.dataset.count = String(slides.length);
   const cardEls = slides.map((slide, idx) => {
+    if (idx === 0 && canReuseInitial) {
+      attachImageFallback(initialImg, TEEFOLK_CONFIG.images.heroImage);
+      return initialCard;
+    }
+
     const card = document.createElement('div');
     card.className = 'arc-card';
     card.dataset.pos = 'hidden';
@@ -171,7 +220,7 @@ function initHeroCarousel(heroSlides) {
     const img = document.createElement('img');
     img.src = getOptimizedImageUrl(
       slide.image_url,
-      TEEFOLK_CONFIG.images.heroWidth,
+      idx === 0 ? TEEFOLK_CONFIG.images.heroWidth : 480,
       TEEFOLK_CONFIG.images.heroImage
     );
     const heroSrcSet = getResponsiveSrcSet(slide.image_url, [480, 720, 960]);
@@ -182,7 +231,7 @@ function initHeroCarousel(heroSlides) {
     img.alt = slide.heading || `TEEFOLK Showcase ${idx + 1}`;
     img.width = 1000;
     img.height = 1200;
-    img.loading = 'eager';
+    img.loading = idx === 0 ? 'eager' : 'lazy';
     img.decoding = 'async';
     if (idx === 0) img.setAttribute('fetchpriority', 'high');
     attachImageFallback(img, TEEFOLK_CONFIG.images.heroImage);
@@ -205,6 +254,25 @@ function initHeroCarousel(heroSlides) {
     return card;
   });
 
+  // Warm adjacent side-peek cards only after the primary hero image finishes loading
+  const warmSidePeeks = () => {
+    if (slides.length <= 1) return;
+    [1, slides.length - 1].forEach((peekIdx) => {
+      const peekImg = cardEls[peekIdx]?.querySelector('img');
+      if (peekImg && peekImg.loading === 'lazy') {
+        peekImg.loading = 'eager';
+      }
+    });
+  };
+  const primaryHeroImg = cardEls[0]?.querySelector('img');
+  if (primaryHeroImg && !primaryHeroImg.complete) {
+    primaryHeroImg.addEventListener('load', warmSidePeeks, { once: true });
+    primaryHeroImg.addEventListener('error', warmSidePeeks, { once: true });
+    setTimeout(warmSidePeeks, 1800);
+  } else {
+    setTimeout(warmSidePeeks, 120);
+  }
+
   const isSafeLink = (url) => {
     if (!url) return false;
     const cleaned = url.trim();
@@ -223,6 +291,11 @@ function initHeroCarousel(heroSlides) {
       else if (total > 1 && idx === prevIdx) card.dataset.pos = 'prev';
       else if (total > 2 && idx === nextIdx) card.dataset.pos = 'next';
       else card.dataset.pos = 'hidden';
+
+      if (idx === currentIdx || idx === prevIdx || idx === nextIdx) {
+        const cardImg = card.querySelector('img');
+        if (cardImg && cardImg.loading === 'lazy') cardImg.loading = 'eager';
+      }
     });
 
     if (dotsEl) {

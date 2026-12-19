@@ -18,134 +18,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Saira+Stencil+One&family=Space+Grotesk:wght@400;500;600&display=block"
-    rel="stylesheet" />
-  <script>
-    (function () {
-      var done = false;
-      function show() {
-        if (done) return;
-        done = true;
-        document.documentElement.classList.add('fonts-ready');
-      }
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(show);
-      }
-      setTimeout(show, 1200);
-    })();
-  </script>
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Saira+Stencil+One&family=Space+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Saira+Stencil+One&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet" />
+  </noscript>
 
   <!-- Styles -->
   <link rel="stylesheet" href="./assets/css/style.css?v=2" />
   <link rel="stylesheet" href="./assets/css/components.css?v=2" />
   <link rel="stylesheet" href="./assets/css/responsive.css?v=2" />
-
-  <!-- Icons & App -->
-  <link rel="preload" as="image" href="./assets/images/Ornate%20TF%20Gold%20and%20Burgundy%20Emblem.png" />
-  <style>
-    .tf-preloader {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: #060606;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.15rem;
-      transition: opacity 0.42s ease, visibility 0.42s ease;
-    }
-    .tf-preloader.is-done {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .tf-preloader__emblem {
-      width: clamp(175px, 38vw, 270px);
-      animation: tfEmblemIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .tf-preloader__logo {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .tf-preloader__wordmark {
-      margin-top: -0.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.03em;
-      font-family: 'Cinzel', Georgia, serif;
-      font-weight: 700;
-      font-size: clamp(1.7rem, 4.6vw, 2.55rem);
-      letter-spacing: 0.02em;
-      color: #f3ebd8;
-      text-shadow: 0 2px 18px rgba(212, 175, 55, 0.18);
-      line-height: 1;
-    }
-    .tf-preloader__char {
-      display: inline-block;
-      opacity: 0;
-      transform: translateY(14px) scale(0.92);
-      animation: tfCharIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: calc(0.36s + var(--i, 0) * 0.11s);
-    }
-    .tf-preloader__char--gap {
-      margin-left: 0.2em;
-    }
-    @keyframes tfEmblemIn {
-      from { opacity: 0; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    @keyframes tfCharIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.92); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .tf-preloader__emblem, .tf-preloader__char {
-        animation: none;
-        opacity: 1;
-        transform: none;
-      }
-    }
-  </style>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
-  <script type="module" src="./assets/js/app.js?v=2"></script>
 </head>
 
 <body data-page="home">
-  <div id="tfPreloader" class="tf-preloader" aria-hidden="true">
-    <div class="tf-preloader__emblem">
-      <img class="tf-preloader__logo" src="./assets/images/Ornate%20TF%20Gold%20and%20Burgundy%20Emblem.png" alt="TEEFOLK Crest" width="1913" height="822" />
-    </div>
-    <div class="tf-preloader__wordmark" aria-label="TEE FOLK">
-      <span class="tf-preloader__char" style="--i:0">T</span>
-      <span class="tf-preloader__char" style="--i:1">E</span>
-      <span class="tf-preloader__char" style="--i:2">E</span>
-      <span class="tf-preloader__char tf-preloader__char--gap" style="--i:3">F</span>
-      <span class="tf-preloader__char" style="--i:4">O</span>
-      <span class="tf-preloader__char" style="--i:5">L</span>
-      <span class="tf-preloader__char" style="--i:6">K</span>
-    </div>
-  </div>
-  <script>
-    (function () {
-      var el = document.getElementById('tfPreloader');
-      if (!el) return;
-      setTimeout(function () {
-        el.classList.add('is-done');
-        setTimeout(function () {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }, 460);
-      }, 2000);
-    })();
-  </script>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
     <div class="container nav-bar">
       <a class="brand-logo" href="index.html" aria-label="TEEFOLK Home">
-        <img src="./assets/images/logo.png" alt="TEEFOLK" width="821" height="454" />
+        <picture>
+          <source srcset="./assets/images/logo-header.webp" type="image/webp" />
+          <img src="./assets/images/logo.png" alt="TEEFOLK" width="240" height="133" decoding="async" />
+        </picture>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
@@ -195,14 +91,14 @@
     <section class="hero" data-hero aria-label="TEEFOLK Brand Showcase">
       <div class="container">
         <div class="hero__header">
-          <p class="hero__kicker" data-hero-tag>PREMIUM STREETWEAR</p>
-          <h1 class="hero__title" data-hero-heading>ART BEYOND ORDINARY</h1>
+          <p class="hero__kicker" data-hero-tag>RAW IDENTITY</p>
+          <h1 class="hero__title" data-hero-heading>ART <span class="hero__accent">BEYOND</span> ORDINARY</h1>
           <p class="hero__subtitle" data-hero-desc>
-            Art beyond ordinary. More than what you wear — it's what you express.
+            Where creativity meets clothing — and style finds its voice.
           </p>
           <div class="hero__actions">
-            <a class="hero__link" data-hero-cta href="collections.html">
-              <span data-hero-cta-label>Explore Designs</span>
+            <a class="hero__link" data-hero-cta href="category.html">
+              <span data-hero-cta-label>EXPLORE DESIGNS</span>
               <i data-lucide="arrow-up-right" aria-hidden="true"></i>
             </a>
           </div>
@@ -212,9 +108,19 @@
           <div class="hero__arc-track" data-hero-slides>
             <div class="arc-card" data-pos="center">
               <div class="arc-card__media">
-                <img src="./assets/images/placeholders/hero-editorial.svg"
-                  alt="TEEFOLK dark editorial streetwear visual" width="1000" height="1200" fetchpriority="high"
-                  decoding="sync" />
+                <img
+                  src="https://res.cloudinary.com/dwqq1jtzm/image/upload/f_auto,q_auto:good,w_720,c_limit/v1796493760/teefolk/xjf8j7292pme5tmhl1nz.png"
+                  srcset="https://res.cloudinary.com/dwqq1jtzm/image/upload/f_auto,q_auto,w_480,c_limit/v1796493760/teefolk/xjf8j7292pme5tmhl1nz.png 480w, https://res.cloudinary.com/dwqq1jtzm/image/upload/f_auto,q_auto:good,w_720,c_limit/v1796493760/teefolk/xjf8j7292pme5tmhl1nz.png 720w, https://res.cloudinary.com/dwqq1jtzm/image/upload/f_auto,q_auto:good,w_960,c_limit/v1796493760/teefolk/xjf8j7292pme5tmhl1nz.png 960w"
+                  sizes="(max-width: 768px) 75vw, 420px"
+                  alt="ART BEYOND ORDINARY — TEEFOLK Showcase 1"
+                  width="1000"
+                  height="1200"
+                  fetchpriority="high"
+                  loading="eager"
+                  decoding="async"
+                  data-hero-key="v1796493760/teefolk/xjf8j7292pme5tmhl1nz.png"
+                  onerror="this.dataset.fallbackApplied='true';this.onerror=null;this.removeAttribute('srcset');this.src='./assets/images/placeholders/hero-editorial.svg';"
+                />
               </div>
             </div>
           </div>
@@ -371,7 +277,10 @@
       <div class="footer-grid">
         <div>
           <a class="brand-logo" href="index.html">
-            <img src="./assets/images/logo.png" alt="TEEFOLK" width="821" height="454" />
+            <picture>
+              <source srcset="./assets/images/logo-header.webp" type="image/webp" />
+              <img src="./assets/images/logo.png" alt="TEEFOLK" width="240" height="133" loading="lazy" decoding="async" />
+            </picture>
           </a>
           <p class="muted" style="margin-top: 1rem; max-width: 36ch; font-size: var(--text-sm);">
             Art beyond ordinary. More than what you wear, it's what you express.
@@ -411,6 +320,7 @@
       </div>
     </div>
   </footer>
+  <script type="module" src="./assets/js/app.js?v=2"></script>
 </body>
 
 </html>
