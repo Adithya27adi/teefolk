@@ -49,6 +49,7 @@
         <button type="button" class="admin-nav__btn is-active" data-tab="dashboard">Dashboard</button>
         <button type="button" class="admin-nav__btn" data-tab="products">Products</button>
         <button type="button" class="admin-nav__btn" data-tab="categories">Categories</button>
+        <button type="button" class="admin-nav__btn" data-tab="variants">Colors &amp; Sizes</button>
         <button type="button" class="admin-nav__btn" data-tab="coupons">Coupons</button>
         <button type="button" class="admin-nav__btn" data-tab="hero">Hero &amp; Offer</button>
         <button type="button" class="admin-nav__btn" data-tab="feedback">Feedback</button>
@@ -221,6 +222,22 @@
               </thead>
               <tbody id="heroSlidesTableBody"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Universal Colors & Sizes -->
+      <section id="tab-variants" class="admin-tab-panel" hidden>
+        <div class="dashboard-panels">
+          <div class="admin-panel">
+            <h2 class="admin-panel__title">Universal Colors</h2>
+            <p class="admin-topbar__sub" style="margin-bottom:14px;">Marking a color Out of Stock hides it from every product detail page across the website.</p>
+            <div id="universalColorsList" class="mini-list"></div>
+          </div>
+          <div class="admin-panel">
+            <h2 class="admin-panel__title">Universal Sizes</h2>
+            <p class="admin-topbar__sub" style="margin-bottom:14px;">Marking a size Out of Stock hides it from every product detail page across the website.</p>
+            <div id="universalSizesList" class="mini-list"></div>
           </div>
         </div>
       </section>

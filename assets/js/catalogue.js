@@ -110,7 +110,7 @@ function normalizeCategories(rawCategories) {
   return categories;
 }
 
-function normalizeProducts(rawProducts, categoryMap) {
+function normalizeProducts(rawProducts, categoryMap, hiddenColors = new Set(), hiddenSizes = new Set()) {
   if (!Array.isArray(rawProducts)) return [];
 
   const seenIds = new Set();
@@ -157,8 +157,8 @@ function normalizeProducts(rawProducts, categoryMap) {
       image_2: image2 || image1,
       extra_images: extraImages,
       qualityOptions,
-      colors: parseCsvList(row.colors),
-      sizes: parseCsvList(row.sizes),
+      colors: parseCsvList(row.colors).filter((c) => !hiddenColors.has(c.toLowerCase())),
+      sizes: parseCsvList(row.sizes).filter((s) => !hiddenSizes.has(s.toLowerCase())),
       minPrice: minOption ? minOption.price : null,
       minActualPrice: minOption ? minOption.actualPrice : null,
       hasMultiplePrices: new Set(numericPrices).size > 1,
@@ -313,7 +313,7 @@ export async function loadCatalogue(options = {}) {
       if (hasSupabase) {
         try {
           const headers = getSupabaseAnonHeaders();
-          const [catRes, prodRes, heroRes, offerRes, couponRes] = await Promise.all([
+          const [catRes, prodRes, heroRes, offerRes, couponRes, variantRes] = await Promise.all([
             fetchWithTimeout(
               `${baseUrl}/rest/v1/categories?select=category_id,category_name,slug,description,image_url,active,sort_order&active=eq.true&order=sort_order.asc,category_name.asc`,
               { headers },
@@ -339,19 +339,36 @@ export async function loadCatalogue(options = {}) {
               { headers },
               timeoutMs
             ).catch(() => null),
+            fetchWithTimeout(
+              `${baseUrl}/rest/v1/variant_availability?select=variant_type,variant_value,in_stock&in_stock=eq.false`,
+              { headers },
+              timeoutMs
+            ).catch(() => null),
           ]);
 
-          const [rawCategories, rawProducts, rawHero, rawOffers, rawCoupons] = await Promise.all([
+          const [rawCategories, rawProducts, rawHero, rawOffers, rawCoupons, rawVariants] = await Promise.all([
             catRes.json(),
             prodRes.json(),
             heroRes ? heroRes.json() : Promise.resolve([]),
             offerRes ? offerRes.json() : Promise.resolve([]),
             couponRes && couponRes.ok ? couponRes.json() : Promise.resolve([]),
+            variantRes && variantRes.ok ? variantRes.json() : Promise.resolve([]),
           ]);
+
+          const hiddenColors = new Set();
+          const hiddenSizes = new Set();
+          if (Array.isArray(rawVariants)) {
+            rawVariants.forEach((v) => {
+              if (!v || v.in_stock !== false || !v.variant_value) return;
+              const val = String(v.variant_value).trim().toLowerCase();
+              if (v.variant_type === 'color') hiddenColors.add(val);
+              else if (v.variant_type === 'size') hiddenSizes.add(val);
+            });
+          }
 
           const categories = normalizeCategories(rawCategories);
           const categoryMap = new Map(categories.map((c) => [c.category_id, c]));
-          const products = normalizeProducts(rawProducts, categoryMap);
+          const products = normalizeProducts(rawProducts, categoryMap, hiddenColors, hiddenSizes);
           const heroSlides = normalizeHeroSlides(rawHero);
           const parsedOffer = normalizeOffer(rawOffers);
           const offer = parsedOffer || TEEFOLK_CONFIG.defaultOffer;

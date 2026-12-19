@@ -16,6 +16,7 @@ const state = {
   products: [],
   categories: [],
   coupons: [],
+  variantAvailability: [],
   heroSlides: [],
   offer: null,
   feedback: [],
@@ -100,10 +101,11 @@ async function uploadImageToCloudinary(file) {
 /* ---------- Data Loading ---------- */
 
 async function loadAllAdminData() {
-  const [categories, products, coupons, heroSlides, offers, feedback, likesResult, growthRows] = await Promise.all([
+  const [categories, products, coupons, variantRows, heroSlides, offers, feedback, likesResult, growthRows] = await Promise.all([
     adminRestFetch('categories?select=*&order=sort_order.asc,category_name.asc'),
     adminRestFetch('products?select=*&order=created_at.desc'),
     adminRestFetch('coupons?select=*&order=created_at.desc').catch(() => []),
+    adminRestFetch('variant_availability?select=*').catch(() => []),
     adminRestFetch('hero_slides?select=*&order=sort_order.asc,created_at.asc').catch(() => []),
     adminRestFetch('site_offers?select=*&order=updated_at.desc&limit=1').catch(() => []),
     adminRestFetch('customer_feedback?select=*&order=created_at.desc&limit=100').catch(() => []),
@@ -114,6 +116,7 @@ async function loadAllAdminData() {
   state.categories = Array.isArray(categories) ? categories : [];
   state.products = Array.isArray(products) ? products : [];
   state.coupons = Array.isArray(coupons) ? coupons : [];
+  state.variantAvailability = Array.isArray(variantRows) ? variantRows : [];
   state.heroSlides = Array.isArray(heroSlides) ? heroSlides : [];
   state.offer = Array.isArray(offers) && offers.length > 0 ? offers[0] : null;
   state.feedback = Array.isArray(feedback) ? feedback : [];
@@ -130,6 +133,7 @@ function renderAll() {
   renderCategorySelectOptions();
   renderProductsTable();
   renderCategoriesTable();
+  renderUniversalVariants();
   renderCouponsTable();
   renderHeroAndOffer();
   renderFeedbackTable();
@@ -379,6 +383,84 @@ function renderCategoriesTable() {
       `;
     })
     .join('');
+}
+
+function renderUniversalVariants() {
+  const colorsEl = $('universalColorsList');
+  const sizesEl = $('universalSizesList');
+  if (!colorsEl || !sizesEl) return;
+
+  const statusMap = new Map();
+  state.variantAvailability.forEach((row) => {
+    if (!row?.variant_type || !row?.variant_value) return;
+    statusMap.set(`${row.variant_type}:${String(row.variant_value).trim().toLowerCase()}`, row.in_stock !== false);
+  });
+
+  const collectCounts = (type) => {
+    const map = new Map();
+    state.products.forEach((p) => {
+      const raw = type === 'color' ? p.colors : p.sizes;
+      String(raw || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .forEach((val) => {
+          const key = val.toLowerCase();
+          const existing = map.get(key);
+          if (existing) existing.count += 1;
+          else map.set(key, { label: val, count: 1 });
+        });
+    });
+    state.variantAvailability
+      .filter((r) => r.variant_type === type && r.variant_value)
+      .forEach((r) => {
+        const key = String(r.variant_value).trim().toLowerCase();
+        if (!map.has(key)) map.set(key, { label: String(r.variant_value).trim(), count: 0 });
+      });
+    return Array.from(map.entries()).map(([key, info]) => ({
+      key,
+      label: info.label,
+      count: info.count,
+      inStock: statusMap.has(`${type}:${key}`) ? statusMap.get(`${type}:${key}`) : true,
+    }));
+  };
+
+  const renderList = (el, type, items, emptyText) => {
+    if (!items.length) {
+      el.innerHTML = `<p class="admin-topbar__sub">${emptyText}</p>`;
+      return;
+    }
+    el.innerHTML = items
+      .map(
+        (item) => `
+        <div class="mini-row">
+          <div>
+            <div style="font-weight:500;">${escapeHtml(item.label)}</div>
+            <div class="admin-topbar__sub">Used in ${item.count} product${item.count === 1 ? '' : 's'}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="status-pill ${item.inStock ? 'status-pill--active' : 'status-pill--inactive'}">
+              ${item.inStock ? 'In Stock' : 'Out of Stock'}
+            </span>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              data-action="toggle-variant"
+              data-variant-type="${type}"
+              data-variant-value="${escapeHtml(item.label)}"
+              data-next-stock="${item.inStock ? 'false' : 'true'}"
+            >
+              ${item.inStock ? 'Mark Out of Stock' : 'Mark In Stock'}
+            </button>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+  };
+
+  renderList(colorsEl, 'color', collectCounts('color'), 'No colors found in products yet.');
+  renderList(sizesEl, 'size', collectCounts('size'), 'No sizes found in products yet.');
 }
 
 function renderCouponsTable() {
@@ -790,6 +872,11 @@ const TAB_META = {
     sub: 'Manage storefront collections and visibility.',
     actionLabel: '+ Add Category',
   },
+  variants: {
+    title: 'Colors & Sizes',
+    sub: 'Toggle color and size stock across every product on the website.',
+    actionLabel: 'Refresh Data',
+  },
   coupons: {
     title: 'Coupons',
     sub: 'Create promo codes and set coupon prices.',
@@ -875,7 +962,7 @@ function wireEvents() {
     if (state.activeTab === 'categories') openCategoryModal();
     else if (state.activeTab === 'coupons') openCouponModal();
     else if (state.activeTab === 'hero') openHeroModal();
-    else if (state.activeTab === 'feedback') loadAllAdminData();
+    else if (state.activeTab === 'feedback' || state.activeTab === 'variants') loadAllAdminData();
     else openProductModal();
   });
 
@@ -1180,6 +1267,23 @@ function wireEvents() {
         invalidateCatalogueCache();
         await loadAllAdminData();
         showToast('Category visibility updated.');
+      } else if (action === 'toggle-variant') {
+        const vType = btn.dataset.variantType;
+        const vVal = btn.dataset.variantValue;
+        const nextStock = btn.dataset.nextStock === 'true';
+        await adminRestFetch('variant_availability?on_conflict=variant_type,variant_value', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify({
+            variant_type: vType,
+            variant_value: vVal,
+            in_stock: nextStock,
+            updated_at: new Date().toISOString(),
+          }),
+        });
+        invalidateCatalogueCache();
+        await loadAllAdminData();
+        showToast(`${vVal} marked ${nextStock ? 'In Stock' : 'Out of Stock'} across all products.`);
       } else if (action === 'edit-coupon') {
         const coupon = state.coupons.find((c) => String(c.id) === String(id));
         if (coupon) openCouponModal(coupon);

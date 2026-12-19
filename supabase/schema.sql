@@ -458,4 +458,36 @@ $$;
 grant execute on function public.record_site_visit(text) to anon, authenticated;
 grant execute on function public.get_admin_growth_stats() to authenticated;
 
+-- ----------------------------------------------------------------------------
+-- 9. Universal Color & Size Stock Availability
+-- ----------------------------------------------------------------------------
+create table if not exists public.variant_availability (
+  id uuid primary key default gen_random_uuid(),
+  variant_type text not null check (variant_type in ('color', 'size')),
+  variant_value text not null,
+  in_stock boolean not null default true,
+  updated_at timestamptz not null default now(),
+  constraint variant_availability_unique unique (variant_type, variant_value)
+);
+
+alter table public.variant_availability enable row level security;
+
+drop policy if exists "Public read variant availability" on public.variant_availability;
+create policy "Public read variant availability"
+  on public.variant_availability
+  for select
+  to anon
+  using (true);
+
+drop policy if exists "Admin full access variant availability" on public.variant_availability;
+create policy "Admin full access variant availability"
+  on public.variant_availability
+  for all
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+grant select on public.variant_availability to anon;
+grant select, insert, update, delete on public.variant_availability to authenticated;
+
 notify pgrst, 'reload schema';
