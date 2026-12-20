@@ -551,7 +551,7 @@ async function initHomePage() {
 
   if (featuredContainer) {
     featuredContainer.replaceChildren();
-    const featured = categories;
+    const featured = categories.slice(0, 5);
     if (featured.length === 0) {
       renderStateBox(featuredContainer, {
         title: 'No Collections Yet',
@@ -566,7 +566,7 @@ async function initHomePage() {
 
   if (recentContainer) {
     recentContainer.replaceChildren();
-    const recent = products.slice(0, 8);
+    const recent = products.slice(0, 5);
     if (recent.length === 0) {
       renderStateBox(recentContainer, {
         title: 'No Designs Available',
