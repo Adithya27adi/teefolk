@@ -1,7 +1,7 @@
 import { TEEFOLK_CONFIG } from './config.js';
 import { invalidateCatalogueCache } from './catalogue.js';
 import { getOptimizedImageUrl } from './cloudinary.js';
-import { fetchLikeSummary } from './likes.js?v=3';
+import { fetchLikeSummary } from './likes.js?v=4';
 import {
   getStoredSession,
   getValidSession,

@@ -29,7 +29,7 @@ import {
   getLikeState,
   isSupabaseConfigured,
   recordSiteVisit,
-} from './likes.js?v=3';
+} from './likes.js?v=4';
 import { submitCustomerFeedback } from './feedback.js';
 
 let lucideLoadingPromise = null;

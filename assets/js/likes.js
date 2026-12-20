@@ -278,7 +278,7 @@ export function recordSiteVisit() {
     if (sessionStorage.getItem(pingKey)) return;
     sessionStorage.setItem(pingKey, '1');
 
-    fetch(`${getSupabaseUrl()}/rest/v1/rpc/record_site_visit`, {
+    fetch(`${getBaseRestUrl()}/rest/v1/rpc/record_site_visit`, {
       method: 'POST',
       headers: getSupabaseHeaders(),
       body: JSON.stringify({ p_visitor_id: getVisitorId() }),

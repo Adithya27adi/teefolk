@@ -11,7 +11,7 @@ import {
   getOptimizedImageUrl,
   getResponsiveSrcSet,
 } from './cloudinary.js';
-import { createLikeButton } from './likes.js?v=3';
+import { createLikeButton } from './likes.js?v=4';
 
 /**
  * Creates a category card element linking to `category.html?slug=<slug>`.
