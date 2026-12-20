@@ -321,7 +321,7 @@ export async function loadCatalogue(options = {}) {
               timeoutMs
             ),
             fetchWithTimeout(
-              `${baseUrl}/rest/v1/products?select=product_id,product_name,category_id,description,image_1,image_2,extra_images,quality_prices,colors,sizes,in_stock,sort_order,active,created_at&active=eq.true&order=sort_order.asc,created_at.desc`,
+              `${baseUrl}/rest/v1/products?select=product_id,product_name,category_id,description,image_1,image_2,extra_images,quality_prices,colors,sizes,in_stock,sort_order,active,created_at&active=eq.true&order=created_at.desc`,
               { headers },
               timeoutMs
             ),

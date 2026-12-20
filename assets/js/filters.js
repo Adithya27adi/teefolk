@@ -15,7 +15,7 @@ export function filterProducts(products, { query = '', categorySlug = '' } = {})
   const normalizedQuery = String(query).trim().toLowerCase();
   const normalizedSlug = String(categorySlug).trim().toLowerCase();
 
-  return products.filter((product) => {
+  const filtered = products.filter((product) => {
     if (normalizedSlug && normalizedSlug !== 'all' && product.category_slug !== normalizedSlug) {
       return false;
     }
@@ -35,6 +35,12 @@ export function filterProducts(products, { query = '', categorySlug = '' } = {})
 
     return haystack.includes(normalizedQuery);
   });
+
+  if (normalizedSlug && normalizedSlug !== 'all') {
+    filtered.sort((a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100));
+  }
+
+  return filtered;
 }
 
 /**
