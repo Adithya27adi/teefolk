@@ -157,6 +157,7 @@
               <tr>
                 <th>Product</th>
                 <th>Category</th>
+                <th>Order</th>
                 <th>Pricing</th>
                 <th>Stock</th>
                 <th>Status</th>
@@ -317,16 +318,20 @@
             <label class="admin-field__label" for="prodCategory">Category</label>
             <select id="prodCategory" class="admin-select" required></select>
           </div>
-          <div class="admin-field" style="justify-content:flex-end; gap:10px; padding-top:18px;">
-            <label class="admin-checkbox-row">
-              <input id="prodActive" class="admin-checkbox" type="checkbox" checked />
-              <span>Active (visible on website)</span>
-            </label>
-            <label class="admin-checkbox-row">
-              <input id="prodInStock" class="admin-checkbox" type="checkbox" checked />
-              <span>In Stock</span>
-            </label>
+          <div class="admin-field">
+            <label class="admin-field__label" for="prodSortOrder">Display Order (1 = First)</label>
+            <input id="prodSortOrder" class="admin-input" type="number" step="1" min="0" value="100" placeholder="e.g. 1, 2, 3..." />
           </div>
+        </div>
+        <div class="admin-field" style="flex-direction:row; flex-wrap:wrap; gap:16px;">
+          <label class="admin-checkbox-row">
+            <input id="prodActive" class="admin-checkbox" type="checkbox" checked />
+            <span>Active (visible on website)</span>
+          </label>
+          <label class="admin-checkbox-row">
+            <input id="prodInStock" class="admin-checkbox" type="checkbox" checked />
+            <span>In Stock</span>
+          </label>
         </div>
 
         <div class="admin-field">

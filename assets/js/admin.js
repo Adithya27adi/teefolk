@@ -103,7 +103,7 @@ async function uploadImageToCloudinary(file) {
 async function loadAllAdminData() {
   const [categories, products, coupons, variantRows, heroSlides, offers, feedback, likesResult, growthRows] = await Promise.all([
     adminRestFetch('categories?select=*&order=sort_order.asc,category_name.asc'),
-    adminRestFetch('products?select=*&order=created_at.desc'),
+    adminRestFetch('products?select=*&order=sort_order.asc,created_at.desc'),
     adminRestFetch('coupons?select=*&order=created_at.desc').catch(() => []),
     adminRestFetch('variant_availability?select=*').catch(() => []),
     adminRestFetch('hero_slides?select=*&order=sort_order.asc,created_at.asc').catch(() => []),
@@ -291,7 +291,7 @@ function renderProductsTable() {
   const tbody = $('productsTableBody');
   if (!filtered.length) {
     tbody.innerHTML =
-      '<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--text-muted);">No matching products found.</td></tr>';
+      '<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--text-muted);">No matching products found.</td></tr>';
     return;
   }
 
@@ -300,6 +300,7 @@ function renderProductsTable() {
       const thumb = getOptimizedImageUrl(p.image_1, 120, '');
       const isActive = p.active !== false;
       const inStock = p.in_stock !== false;
+      const sortOrder = p.sort_order ?? 100;
       return `
         <tr>
           <td>
@@ -312,6 +313,7 @@ function renderProductsTable() {
             </div>
           </td>
           <td>${escapeHtml(getCategoryName(p.category_id))}</td>
+          <td>${escapeHtml(String(sortOrder))}</td>
           <td>${escapeHtml(getProductPriceLabel(p))}</td>
           <td>
             <span class="status-pill ${inStock ? 'status-pill--active' : 'status-pill--inactive'}">
@@ -699,6 +701,7 @@ function openProductModal(product = null) {
     $('prodId').disabled = true;
     $('prodName').value = product.product_name || '';
     $('prodCategory').value = product.category_id || '';
+    $('prodSortOrder').value = product.sort_order ?? 100;
     $('prodDescription').value = product.description || '';
     $('prodColors').value = product.colors || '';
     $('prodSizes').value = product.sizes || '';
@@ -728,6 +731,7 @@ function openProductModal(product = null) {
     $('prodEditingId').value = '';
     $('prodId').disabled = false;
     $('prodId').value = getNextProductId();
+    $('prodSortOrder').value = 100;
     $('prodActive').checked = true;
     $('prodInStock').checked = true;
     addQualityRow({ label: '240 GSM Oversized', actualPrice: '599', offerPrice: '399' });
@@ -1045,6 +1049,7 @@ function wireEvents() {
       product_id: id,
       product_name: $('prodName').value.trim(),
       category_id: $('prodCategory').value,
+      sort_order: Number($('prodSortOrder').value ?? 100),
       description: $('prodDescription').value.trim(),
       quality_prices: serializeQualityRows(),
       colors: $('prodColors').value.trim(),

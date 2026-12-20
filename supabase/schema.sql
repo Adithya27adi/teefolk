@@ -88,9 +88,16 @@ create table if not exists public.products (
   sizes text default '',
   in_stock boolean not null default true,
   active boolean not null default true,
+  sort_order integer not null default 100,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.products
+  add column if not exists sort_order integer not null default 100;
+
+create index if not exists idx_products_category_sort
+  on public.products (category_id, sort_order, created_at desc);
 
 create index if not exists idx_products_active_created
   on public.products (active, created_at desc);
