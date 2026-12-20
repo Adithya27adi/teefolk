@@ -1514,7 +1514,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (page !== '404') {
     loadCatalogue().then(({ offer }) => initFloatingOffer(offer));
-    setTimeout(() => recordSiteVisit(), 1800);
+    recordSiteVisit();
   }
 });
 
